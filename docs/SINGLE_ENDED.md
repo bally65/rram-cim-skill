@@ -56,3 +56,16 @@ python3 skills/rram-cim/scripts/route_audit.py build/tile6/stage/shell
 ```
 
 Once the local device include is prepared, the [extracted example](TRANSIENT.md) accepts `--mode shared`. It changes and restores an input weight, reads the other logical byte and checks every saved state. As with the paired example, this test initializes the reference states before running the transient. The full clear and reference command paths are exercised separately by the digital regression.
+
+## Eight-feature example
+
+The balanced implementation is the default for D = 8. It depends on the same template, synthesis configuration and standard cells as the reference build. Review [the physical inputs](PHYSICAL.md) before starting.
+
+```sh
+python3 layout/generate.py --single-ended --d 8 --out build/tile8 \
+  --tt-def /path/to/one-tile.def --tech /path/to/kit/tech
+bash flow/close_tile.sh build/tile8
+python3 skills/rram-cim/scripts/route_audit.py build/tile8/stage/shell
+```
+
+The 7-bit interface covers 128 application bytes. One additional physical row holds four reference groups that can be conditioned through a separate command. The 1,024 parameters are independent 1-bit entries. A model with other dimensions or precision needs its own mapping and verification.

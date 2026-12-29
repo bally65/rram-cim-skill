@@ -2,9 +2,11 @@
 
 A Codex skill, synthesizable controller and physical generators for studying rewritable resistive-memory inference. [繁體中文說明](README.zh-TW.md)
 
-This research example uses two independently selectable resistive devices per weight. It programs a byte, checks two decision windows, retries once on failure, then uses the array for parallel binary similarity scores. The public exercises use generated data, so they can run without a language corpus.
+The base design uses two independently selectable resistive devices per weight. The denser option uses a single device for each input-table bit, a shared reference row and paired projections. It programs a byte, checks two decision windows, retries once on failure, then uses the array for parallel binary similarity scores. The public exercises use generated data, so they can run without a language corpus.
 
 **Scope.** This is a simulation and layout study. The oxide contacts are hypothetical, no hardware has been fabricated, and no fabrication price is established. A successful macro check does not certify a complete die or its endurance.
+
+The [eight-feature build](docs/SINGLE_ENDED.md#eight-feature-example) addresses 1,024 binary parameters using 1,600 hypothetical oxide elements. Its balanced controller passed the configured CMOS geometry and digital timing checks. [Evidence and remaining limitations](docs/VALIDATION.md#balanced-eight-feature-implementation) distinguish this result from material and fabrication validation.
 
 ## Try the checks
 

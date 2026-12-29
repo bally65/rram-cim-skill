@@ -60,3 +60,21 @@ The example's `reference` eight-feature placement was routed using the optional 
 The input reference row has separate coverage. On the six-feature example the two input legs were evaluated at both array boundaries and across four threshold codes. All 128 expected lane values were observed under nominal external control of the macro. This check excludes controller timing.
 
 An additional test of the original four-feature base profile used one continuous electrical transient. With synthetic seed 123, changing one bit at address 33 switched the prediction from 15 to 8 and restoring the byte recovered 15. None of the 1,008 untargeted devices crossed a state boundary. This is a demonstration of the configured dynamic model. No hardware endurance is implied.
+
+## Balanced eight-feature implementation
+
+The balanced eight-feature build reached zero final detailed-route findings and zero geometry findings in the configured independent CMOS deck. The transistor comparison matched 4,601 networks and 9,114 normalized elements. The drawn CMOS contains 10,543 MOS transistors, 23 resistor segments and nine metal capacitors. The application image uses 512 single input elements and 1,024 projection elements. Another 64 devices hold references. All oxide contacts are experimental markers.
+
+The supplied generator and integrated flow were run end to end again with the same local kit. The new routed DEF and extracted transistor network matched the corresponding research files byte for byte. The one-tile area experiment is conditional on the historical template, the indicated open-source process stack and a separate hypothetical device layer.
+
+The reference analysis used extracted interconnect with a 32 ns period budget and an estimated analog timing interface. The temperature and supply values describe the logic library used in each row.
+
+| Corner | Supply | Temperature | Minimum period | Setup slack | Hold slack | Reported transition or load failures |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Typical | 1.80 V | 25 °C | 15.52 ns | 16.4834 ns | 0.3250 ns | 0 |
+| Slow | 1.60 V | −40 °C | 23.74 ns | 8.2601 ns | 0.6491 ns | 0 |
+| Slow | 1.60 V | 100 °C | 21.62 ns | 10.3841 ns | 0.7430 ns | 0 |
+| Fast | 1.95 V | −40 °C | 13.29 ns | 18.7095 ns | 0.1159 ns | 0 |
+| Fast | 1.95 V | 100 °C | 13.20 ns | 18.8002 ns | 0.1252 ns | 0 |
+
+These values concern the digital timing model. The analog decision margins and programming time depend on additional device assumptions. For the calibrated macro, a fixed-seed conductance perturbation with log standard deviation 0.03 gave 0 errors in 256 decisions. A second run with log standard deviation 0.08 and the same seed gave 2 errors in 256 decisions. A single seed is insufficient to infer a yield.

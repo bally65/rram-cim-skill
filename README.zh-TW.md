@@ -8,6 +8,8 @@
 
 本專案採 MIT 授權。氧化鈦接點使用額外研究圖層。所有結果都屬於模擬或版圖檢查，沒有實體晶片量測、耐久度保證或製造報價。
 
+[八維特徵版本](docs/SINGLE_ENDED.md#eight-feature-example) 在單格版圖中放入 128 B，能表示 1,024 個二值參數。完整電路使用 1,600 個假設電阻元件，已重跑整片繞線、連線比對和指定的數位時序檢查。這是兩字元輸入的預測器。關於材料切換和可製造性，請先看[驗證紀錄](docs/VALIDATION.md#balanced-eight-feature-implementation)。
+
 ## 先跑軟體和 RTL
 
 ```sh

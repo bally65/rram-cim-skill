@@ -72,20 +72,24 @@ if {$strength ne "reference"} {
   checked_strength _0575_ o31ai_1 o31ai_2
   checked_strength _0560_ nor2_1 nor2_2
   checked_strength _0883_ a221oi_1 a221oi_2
-  if {$strength eq "fanout" || $strength eq "extended"} {
+  if {$strength eq "fanout" || $strength eq "extended" || $strength eq "balanced"} {
     checked_strength _0756_ nor2_2 nor2_4
     checked_strength _0593_ nand4_1 nand4_2
   }
-  if {$strength eq "extended"} {
+  if {$strength eq "extended" || $strength eq "balanced"} {
     checked_strength _0540_ o31ai_1 o31ai_2
   }
-  if {$strength eq "buffered" || $strength eq "fanout" || $strength eq "extended"} {
+  if {$strength eq "balanced"} {
+    checked_strength _1089_ dfxtp_1 dfxtp_2
+    checked_strength _0971_ nor2_1 nor2_2
+  }
+  if {$strength eq "buffered" || $strength eq "fanout" || $strength eq "extended" || $strength eq "balanced"} {
     if {[llength [get_pins _0647_/Y]] != 1} {error "Missing source pin"}
     set ncheck [get_name [get_nets -of_objects [get_pins _0647_/Y]]]
     if {$ncheck ne "_0224_"} {error "The cross-array connection changed"}
     insert_buffer -buffer_cell sky130_fd_sc_hd__buf_2 -net _0224_ -location {6.44 38.08} -buffer_name read_strength -net_name read_crossing
   }
-  if {$strength eq "fanout" || $strength eq "extended"} {
+  if {$strength eq "fanout" || $strength eq "extended" || $strength eq "balanced"} {
     insert_buffer -buffer_cell sky130_fd_sc_hd__buf_4 -net {ctl.feat[0]} -location {65.55 103.36} -buffer_name feature_drive -net_name feature_fanout
   }
   detailed_placement

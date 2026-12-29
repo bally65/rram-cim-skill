@@ -38,9 +38,9 @@ case "$config" in
             density=.90
             ctrl=rtl/high8.sv
             flow=single8.tcl
-            export EIGHT_DRIVE=${EIGHT_DRIVE:-reference}
+            export EIGHT_DRIVE=${EIGHT_DRIVE:-balanced}
             case "$EIGHT_DRIVE" in
-              reference|sized|buffered|fanout|extended) ;;
+              reference|sized|buffered|fanout|extended|balanced) ;;
               *) echo "Unknown EIGHT_DRIVE profile" >&2; exit 2 ;;
             esac ;;
         esac
