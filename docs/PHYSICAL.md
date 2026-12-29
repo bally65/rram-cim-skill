@@ -56,3 +56,18 @@ The PDK and tool inputs are intentionally separate. The reference setup uses [Op
 The model uses the average positive and negative threshold magnitudes reported by [Kim et al.](https://doi.org/10.1038/s41467-021-25455-0) for a different passive Al₂O₃/TiO₂₋ₓ array. Their thresholds refer to specific pulses and a conductance-change criterion. They are indicative stress points, not guaranteed programming voltages. The example uses a saturating quadratic threshold law with a chosen 80 ns time constant at 0.2 V overdrive, 15 / 1.5 µS conductance endpoints and 1 fF per device. Switching time, device current limit, high-field conductance, retention and endurance require independent characterization.
 
 Read current follows an odd cubic below 0.25 V. The high-field extension caps the normalized conductance for numerical experiments. The ideal electrode demonstration is independent of the fabricated selector headroom. The state equation can be explored without a PDK using `make spice`. Never use it alone to predict chip power or to select lab programming conditions.
+
+## Integrated profiles with explicit word drivers
+
+Use a fresh build and the same local inputs as above. The `--tree` profile uses a mirrored array, a separate inverter per word-select signal, protected capacitor footprints, and electrical repair with global wire estimates. At width 6 the router may also use verified empty gaps between source rails. The `--guarded` four-feature alternative keeps binary search and reserves a row above the macro for pin access. The profile file selects the appropriate RTL and flow.
+
+```sh
+python3 layout/generate.py --d 4 --tree --tech /path/to/kit/tech \
+  --tt-def /path/to/one-tile.def --out build/tree-check
+bash flow/close_tile.sh build/tree-check
+python3 skills/rram-cim/scripts/route_audit.py build/tree-check/stage/shell
+```
+
+The final audit returns an error for unresolved physical or timing checks. It independently reads the geometry report, detailed routing result, extracted timing section, terminal mapping and connectivity map. It also records SHA-256 digests of the files used. A map on disk cannot prove the original connectivity comparison is current. Re-run the flow when changes are made. These checks do not include foundry qualification of the research layer.
+
+For a local device library, see the [post-route test](TRANSIENT.md). Use the 4-feature profile as a starting point. The 5- and 6-feature layouts place more pressure on the available routing channels. Changing a tool, the kit, RTL parameters or floorplan can change closure.

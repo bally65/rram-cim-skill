@@ -59,6 +59,9 @@ def left(c, y0):
     v12(c, 1.96, 12.12, 10.2)
 
 
+SHORT_RAILS = False
+
+
 def reg(c, y0):
     c.at(WLW + AW, y0)
     # Ground and power from vertical source-line-driver straps.
@@ -68,14 +71,14 @@ def reg(c, y0):
     for x in [1.79, 11.45]:
         c.b("m2", x - 0.14, -0.40, x + 0.14, 0.215)
         c.v(2, x, 0)
-    c.b("m3", 1.59, -0.18, 18.99, 0.18)
+    c.b("m3", 1.59, -0.18, 18.25 if SHORT_RAILS else 18.99, 0.18)
     c.b("m3", 0.40, 0.68 - 0.17, 18.68, 0.68 + 0.17)
     c.v(2, 0.635, 0.68)
     c.b("m3", 0.025, 1.36 - 0.17, 18.71, 1.36 + 0.17)
     c.v(2, 0.175, 1.36)
-    c.b("m3", -0.25, 10.2 - 0.19, 19.05, 10.2 + 0.19)
+    c.b("m3", -0.25, 10.2 - 0.19, 18.00 if SHORT_RAILS else 19.05, 10.2 + 0.19)
     c.v(2, 0.175, 10.2)
-    c.b("m3", -0.25, 7.48 - 0.17, 18.92, 7.48 + 0.17)
+    c.b("m3", -0.25, 7.48 - 0.17, 18.00 if SHORT_RAILS else 18.92, 7.48 + 0.17)
     # n-type series follower, 10 fingers
     X = lambda i: 1.79 + 0.64 * i
     c.diff("n", X(0) - 0.21, 0.35, X(10) + 0.21, 1.55)
@@ -117,7 +120,9 @@ def reg(c, y0):
             c.b("po", x - 0.175, a, x + 0.175, b)
             c.pg(x, b, 0.39)
         c.dev("mirror" + str(j), "bias" if j else "left", "left", "VGND", "n", 1.2, 0.35)
-        c.dev("pair" + str(j), "bias" if j else "left", "vrd" if j else "targ", "tail", "p", 2.4, 0.35)
+        c.dev(
+            "pair" + str(j), "bias" if j else "left", "vrd" if j else "targ", "tail", "p", 2.4, 0.35
+        )
     c.wire("m1", 10.9, 1.97, 12.70, 1.97, 0.28)
     c.v(1, 10.9, 1.97)
     c.tag("m2", 10.9, 3.15, "left")
@@ -160,7 +165,7 @@ def reg(c, y0):
     c.v(2, 7.90, 6.12)
     c.wire("m2", 7.90, 6.12, 7.90, 0.0)
     c.v(2, 7.90, 0.0)
-    c.b("m3", 8.60, 5.95, 19.02, 6.29)
+    c.b("m3", 8.60, 5.95, 18.25 if SHORT_RAILS else 19.02, 6.29)
     c.v(2, 17.92, 6.12)
     c.v(2, 17.92, 0)
     c.wire("m2", 17.92, 0.0, 17.92, 8.85)

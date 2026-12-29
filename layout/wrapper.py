@@ -50,11 +50,16 @@ MACRO {name}
             # Protect internal M3 conductors where they extend beyond the solid
             # central blockage into the row-pin channels. The top edge has no
             # M3 signal pins. Keep the supply and bias wiring fully covered.
-            top_start = max(
-                rect[4] for port, signal in info["ports"].items()
-                if port not in ("VGND", "VPWR")
-                for rect in signal["shapes"] if rect[0] == "m3"
-            ) + 0.36
+            top_start = (
+                max(
+                    rect[4]
+                    for port, signal in info["ports"].items()
+                    if port not in ("VGND", "VPWR")
+                    for rect in signal["shapes"]
+                    if rect[0] == "m3"
+                )
+                + 0.36
+            )
             out += f"   RECT 0.0 {top_start:.3f} {w:.3f} {h:.3f} ;\n"
             # Access restricted to boundary rows and power strips.
             if name.startswith("slim"):

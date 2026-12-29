@@ -8,3 +8,6 @@
 - For clock claims, distinguish characterized timing from a Liberty interface assumption. Check the slowest measured comparator output and the next capture edge. A successful global route with unresolved detailed violations does not establish fit.
 
 Record the strongest passing configuration and the next failure, the exact tested set, all process assumptions, and how to reproduce. A physical process quotation is independent from the area comparison. [Tiny Tapeout's historical TT08 announcement](https://tinytapeout.com/news/tt08-open/) and [current analog restrictions](https://tinytapeout.com/specs/analog/) illustrate why.
+
+
+For the bundled layout profiles, preserve the distinction between a physical design kit and the hypothetical oxide overlay. The example tree profile mirrors the macro. Apply the instance transform to both electrodes before checking their overlap with CMOS metal. Audit MIM exclusion regions even where the metal directly below the capacitor seems unused. After routing, read the final RC-based setup, hold, slew and load checks. Archive a failed implementation separately from any corrected one.

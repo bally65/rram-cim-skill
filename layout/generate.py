@@ -12,14 +12,21 @@ import gdstk as gd
 import numpy as np
 
 import azlayout
+from channels import protect, open_rows
 import bias
 from assemble import prepare, check
 from wrapper import generate, lefinfo, mk_lib, wrapper
 
 
-def make(d, out, template=None, tech=None, gain=0.25, shift=-0.02, short=True):
+def make(
+    d, out, template=None, tech=None, gain=0.25, shift=-0.02, short=True, tree=False, guarded=False
+):
     if d not in (4, 5, 6):
         raise ValueError("d must be 4, 5 or 6")
+    if guarded and (d != 4 or tree or not template):
+        raise ValueError("Use --guarded with --d 4 and --tt-def")
+    if tree and (not template or not short):
+        raise ValueError("Use --tree with --tt-def and the default macro height")
     name = "ram4" if d == 4 else ("slim" if short else "pack") + str(d)
     original = Path.cwd()
     out = out.resolve()
@@ -41,14 +48,49 @@ def make(d, out, template=None, tech=None, gain=0.25, shift=-0.02, short=True):
         Path("stage").mkdir()
         azlayout.GAIN_L = gain
         bias.SHIFT = shift
+        bias.SHORT_RAILS = tree or guarded
         cell = prepare(d, name=name, reg=True, packed=d > 4, short=short and d > 4)
         info = json.loads(Path(f"cells/{name}.json").read_text())
         if template:
+            text = template.read_text()
+            if (
+                len(
+                    [
+                        line
+                        for line in text.splitlines()
+                        if "ROW ROW_" in line
+                        and " unithd 2760 " in line
+                        and " DO 338 BY 1 STEP 460 0 ;" in line
+                    ]
+                )
+                != 39
+            ):
+                raise ValueError("Expected the compatible 39-row, 338-site tile template")
             shutil.copy2(template, "tile.def")
-            generate(d, "shell", x=32.2, pad=4, name=name)
+            x = {4: 28.52, 5: 27.60, 6: 27.60}[d] if tree else 32.2
+            generate(d, "shell", x=x, pad=4, name=name)
+            if guarded:
+                stage = Path("stage/shell")
+                protect(stage, "full", 1, False)
+                (stage / "profile").write_text("guarded4\n")
+            if tree:
+                stage = Path("stage/shell")
+                protect(stage, "full" if d == 4 else "partial", 1, True)
+                if d == 6:
+                    open_rows(stage)
+                (stage / "profile").write_text("tree" + str(d) + "\n")
+
             plan = Path("stage/shell/plan.json")
             plan.write_text(
-                json.dumps(dict(json.loads(plan.read_text()), gain_l=gain, dac_shift=shift), indent=2)
+                json.dumps(
+                    dict(
+                        json.loads(plan.read_text()),
+                        gain_l=gain,
+                        dac_shift=shift,
+                        policy="tree" if tree else "binary",
+                    ),
+                    indent=2,
+                )
             )
         else:
             stage = Path("stage/shell")
@@ -99,6 +141,7 @@ def make(d, out, template=None, tech=None, gain=0.25, shift=-0.02, short=True):
             width_um=round(info["w"], 4),
             height_um=round(info["h"], 4),
             transistors=len(info["devices"]),
+            shell_profile="tree" if tree else "guarded" if guarded else "base",
             gain_L_um=gain,
             dac_fraction_shift=shift,
             cmos_checks="passed" if tech else "not run",
@@ -112,10 +155,24 @@ def make(d, out, template=None, tech=None, gain=0.25, shift=-0.02, short=True):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Use Python with assertions enabled")
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("--out", type=Path, required=True)
     a.add_argument("--d", type=int, default=4, choices=(4, 5, 6))
-    a.add_argument("--tall", action="store_true", help="Alternative macro height for packed variants")
+    a.add_argument(
+        "--tree",
+        action="store_true",
+        help="Use the alternate tree controller, word drivers and mirrored shell constraints",
+    )
+    a.add_argument(
+        "--tall", action="store_true", help="Alternative macro height for packed variants"
+    )
+    a.add_argument(
+        "--guarded",
+        action="store_true",
+        help="Four-feature compact shell with explicit row drivers and a second electrical repair pass",
+    )
     a.add_argument("--tt-def", type=Path, help="User-supplied compatible one-tile floorplan file")
     a.add_argument("--tech", type=Path, help="Run local KLayout and Magic checks with your kit")
     a.add_argument(
@@ -136,7 +193,17 @@ if __name__ == "__main__":
         a.error("Use a fraction between -0.04 and +0.04")
     print(
         json.dumps(
-            make(arg.d, arg.out, arg.tt_def, arg.tech, arg.gain_length, arg.dac_shift, not arg.tall),
+            make(
+                arg.d,
+                arg.out,
+                arg.tt_def,
+                arg.tech,
+                arg.gain_length,
+                arg.dac_shift,
+                not arg.tall,
+                arg.tree,
+                arg.guarded,
+            ),
             indent=2,
         )
     )

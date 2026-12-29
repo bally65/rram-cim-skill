@@ -18,7 +18,7 @@ Python 3.10+ is enough for the checks above. They cover synthetic energy integra
 
 | Command | What it runs | Additional tools |
 | --- | --- | --- |
-| `make rtl` | Both controllers, three packed widths, full memory loading, byte overwrite, stuck-cell injection, all 1,024 contexts and 256 consecutive predictions | Icarus Verilog and vvp |
+| `make rtl` | Three controllers, three packed widths, full memory loading, byte overwrite, stuck-cell injection, all 1,024 contexts and 256 consecutive predictions | Icarus Verilog and vvp |
 | `make spice` | A two-device SET/RESET experiment on one continuous state trace, including an intentionally weak pulse | NumPy and ngspice |
 | `make macro` | A physical macro, research contact overlay and electrode-map audit | NumPy and gdstk |
 | [Physical flow](docs/PHYSICAL.md) | Optional synthesis, detailed routing, extraction and connectivity checks with a local kit | SKY130 files, KLayout, Magic, Yosys and OpenROAD |
@@ -32,6 +32,10 @@ The geometry examples use a fixed 32-symbol alphabet. Only the four parameter ta
 | 6 | 768 | 96 B | 1,536 |
 
 These counts describe the generated arrays. The routing, functional checks and operating envelope of the entire design must be evaluated separately. See the [pin protocol](docs/INTERFACE.md) for timing and the mapping between addresses, groups and lanes.
+
+## Verify a routed example
+
+For an end-to-end starting point, follow the [four-feature tree build](docs/PHYSICAL.md#integrated-profiles-with-explicit-word-drivers). The [electrical example](docs/TRANSIENT.md) can change and restore one weight while observing the predicted symbol and every unselected oxide state. [Validation notes](docs/VALIDATION.md) distinguish digital coverage, physical routing and transient measurements.
 
 ## Install the Codex skill
 

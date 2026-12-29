@@ -22,7 +22,16 @@ def mark(p):
     inst = [i for i in top.each_inst() if i.cell_index == m.cell_index()]
     assert len(inst) == 1
     origin = inst[0].trans
-    assert origin == db.Trans(0, False, round(1000 * meta["x"]), round(1000 * meta["y"])), origin
+    orientation = meta.get("orientation", "R0")
+    if orientation not in ("R0", "MY"):
+        raise ValueError(orientation)
+    mirror = orientation == "MY"
+    assert origin == db.Trans(
+        2 if mirror else 0,
+        mirror,
+        round(1000 * (meta["x"] + (meta["w"] if mirror else 0))),
+        round(1000 * meta["y"]),
+    ), origin
     info = json.loads(Path(f"cells/{nm}.json").read_text())
     for c in layout.each_cell():
         if c == top:
@@ -63,8 +72,8 @@ def mark(p):
     ox = layout.layer(201, 0)
     rows = []
     for q in info["contacts"]:
-        x = round(q["x"] * 1000) + origin.disp.x
-        y = round(q["y"] * 1000) + origin.disp.y
+        point = origin * db.Point(round(q["x"] * 1000), round(q["y"] * 1000))
+        x, y = point.x, point.y
         top.shapes(ox).insert(db.Box(x - 125, y - 125, x + 125, y + 125))
         rows.append(
             dict(

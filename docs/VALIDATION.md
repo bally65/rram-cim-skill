@@ -20,3 +20,17 @@ The standalone default four-feature macro has 2,838 transistors, 15 resistor sec
 One integrated run of the base controller used the historical one-tile pin pattern, 32 ns timing budget, 0.69 placement density and two router threads. A metal-3 blockage protects the upper bias wiring that extends into the row-pin channels. The routed design had an empty OpenROAD violation list and zero findings in the configured independent CMOS geometry check. Extraction matched 4,092 nets and 7,977 normalized circuit elements. The check includes all 1,024 electrode anchors.
 
 The slow-corner timing report still flagged transition and capacitive-load limits on some nets, despite positive setup and hold slack at the specified period. This is research evidence for one routing run. It does not certify the electrical limits, material, fabrication cost, lifetime or a maximum clock. Inspect the terminal sections of each generated route log, including all electrical warnings. The analog Liberty timing values are estimates.
+
+## Additional controller checks
+
+For the public synthetic image at seed 123, each of the 1,024 distinct contexts was evaluated once. The following values are sums of prediction clocks with the ideal array. They exclude the separate feedback stream. There were no prediction mismatches.
+
+| Features | Base or compact clocks | Tree clocks |
+| ---: | ---: | ---: |
+| 4 | 22,424 | 17,094 |
+| 5 | 29,658 | 22,662 |
+| 6 | 32,672 | 24,452 |
+
+A separate integrated four-feature tree run yielded 3,504 mapped nets and 6,901 normalized circuit elements. Both geometry checks were clear. Its extracted slow-corner timing analysis at a 32 ns budget reported setup slack of 11.2083 ns, hold slack of 0.7336 ns and no flagged transition or load violations. The estimated minimum period was 20.79 ns. A typical-corner transient can still be run at a different period. A passing transient does not establish operation at that period over manufacturing corners.
+
+The public base-controller electrical example with seed 123, typical models, 1.8 V, 25 °C and 20 ns per clock returned symbol 15 for pair 1. The 23-clock prediction consumed about 824 pJ in the simulation. This number describes that synthetic operation only.

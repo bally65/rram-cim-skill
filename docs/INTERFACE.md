@@ -20,3 +20,9 @@ The reset default is 16 clocks per programming pulse. The base controller accept
 Each physical row holds 32 logical bits with independent word selects for the two polarities. Group g in 0..3 and lane b in 0..7 select column 4b+g. Programming resets both members, then sets the appropriate member per bit. Check both low and high decision thresholds. On failure the controller makes one further attempt and reports an error if that also fails. A write can partially corrupt the requested byte on failure. There is no transactional rollback.
 
 During inference the controller reads U and Z, then performs a bit-by-bit search for the largest score across groups. It visits the smallest candidate indices first, stopping a threshold search on the first hit. For d = 5 or 6, each embedding uses a base read and a second read for the remaining bits. The number of cycles depends on the input. Dividing the nominal clock by a fixed phase count gives an incorrect average.
+
+## Bounded threshold tree
+
+The optional tree controller uses the same packed image and pulse settings as the compact controller. The first thresholds for 4, 5 and 6 features are 7, 8 and 9 matches, respectively. A hit stores the first passing symbol and selects a higher branch. A miss requires all four groups to fail before selecting a lower branch. At a leaf, the stored symbol is the lowest-index candidate at the maximum score. For the all-zero case the initial winner is 0.
+
+The score intervals form a fixed tree of at most five levels. The search order was chosen to reduce the number of group reads on representative scores. The mapping stays correct for other images, though their latency may differ. The same four registers count pulse ticks during writes. The integer evaluator in `examples/queries.py` exposes every group, threshold and expected comparator byte. The regression checks individual prediction latency against that independent schedule for every input pair.

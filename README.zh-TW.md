@@ -39,6 +39,12 @@ make spice
 
 若要進一步整合，請參閱 [接腳協定](docs/INTERFACE.md) 和 [實體設計說明](docs/PHYSICAL.md)。製程套件需要自行取得，上游規則、標準元件和工具有各自的授權條件。
 
+## 從版圖驗到權重改寫
+
+建議從四維特徵的 [判斷樹版本](docs/PHYSICAL.md#integrated-profiles-with-explicit-word-drivers) 開始。它把比較順序寫進控制器。更換權重時仍會找出最高分，平手時取編號最小者。公開合成範例對全部 1,024 種輸入共用 17,094 個時脈，原始控制器為 22,424 個。不同模型的速度會改變。
+
+[電路模擬步驟](docs/TRANSIENT.md) 說明如何用本機提供的元件模型，在一次暫態模擬裡改寫一個權重、再次推論，接著還原並確認結果。可以用 `route_audit.py` 檢查版圖、連線紀錄及時序，並保留檔案摘要。請一起看[驗證範圍與限制](docs/VALIDATION.md)。
+
 ## 安裝 Skill
 
 把 `skills/rram-cim` 複製到 Codex 的技能目錄，保留同名的既有安裝。
