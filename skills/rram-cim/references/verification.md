@@ -30,3 +30,8 @@ For large sweeps, hold each virtual device's parameters fixed for an entire mode
 ### Query ordering and model updates
 
 For variable-latency comparisons, keep the raw total clock count for all tested contexts. A threshold decision tree can minimize group visits by charging a full scan for a miss and only the prefix through the first hit for a success. See the [offline planning example](https://github.com/bally65/rram-cim-skill/blob/main/examples/threshold_plan.py). Test the chosen thresholds and tie-breaking at the lower and upper score boundaries. After tuning, use a second stimulus pattern where many sense channels switch together. Report passing pin examples separately from failures in wider sweeps.
+
+
+### Completion strobes
+
+Look for a valid strobe on every clock after acceptance, including clocks before the predicted end. A busy flag at the planned cycle can mean that a previous result was already emitted. If no completion was recorded, extend the same stimulus to a defensible cycle bound. Preserve the actual return value and time separately from internal comparator errors and the nominal timing check. For the example protocol, `scripts/completion.py` consumes a sequence of output bytes and uncertainty masks. Never apply the strobe interpretation to raw-byte reads.

@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "layout"))
 sys.path.insert(0, str(ROOT / "skills" / "rram-cim" / "scripts"))
 from cim_audit import mapping
+from completion import find_completion
 from model import PVT, Spec, en, head, oxide, runspice, stepwave
 from network import netlist
 
@@ -259,11 +260,34 @@ def analyse(plan, spec, wave, terminals, initial):
                 ok=wrong == 0 and peak_target <= 0.1 and peak_untouched <= 0.02,
             )
         )
+    completions = []
+    for i, cmd in enumerate(plan.actions):
+        if cmd["op"] != "infer":
+            continue
+        first = cmd["start_ns"]
+        stop = plan.actions[i + 1]["start_ns"] if i + 1 < len(plan.actions) else plan.time
+        sequence = []
+        for t, span, _, _ in plan.clocks:
+            if first <= t < stop:
+                bus = weak = 0
+                for bit in range(8):
+                    v = np.interp(t + span - 0.2, times, wave["uo_out_" + str(bit)]) / spec.v
+                    if v > 0.5:
+                        bus |= 1 << bit
+                    if 0.2 < v < 0.8:
+                        weak |= 1 << bit
+                sequence.append((bus, weak))
+        result = find_completion(sequence, cmd["cycles"], cmd["winner"])
+        if result["seen"]:
+            end = first + plan.period * result["actual_cycle"]
+            result["energy_to_flag_pJ"] = float(en(wave, first, end, spec.v))
+        completions.append(result)
     return dict(
         samples=samples,
         operations=operations,
         writes=writes,
-        passed=all(x["ok"] for x in samples + writes),
+        completions=completions,
+        passed=all(x["ok"] for x in samples + writes + completions),
     )
 
 
@@ -338,6 +362,12 @@ def main(args):
                 )
                 plan.cycle()
             plan.infer(demo["pair"])
+    if args.follow:
+        if live:
+            raise ValueError("Use --follow with an isolated inference")
+        # Twelve embedding clocks and at most five levels with four group reads.
+        for _ in range(max(0, 54 - plan.actions[0]["cycles"])):
+            plan.cycle()
     body, terminals = circuit(work, image, spec, live)
     names = ["clk"] + [p + str(i) for p in ("am_q", "uo_out_") for i in range(8)]
     if live:
@@ -346,6 +376,8 @@ def main(args):
     output = Path("sim")
     output.mkdir(exist_ok=True)
     tag = f"test_{args.mode}_{args.corner}_{args.seed}"
+    if args.follow:
+        tag += "_follow"
     record = output / (tag + "_result.json")
     if record.exists() or (output / (tag + ".sp")).exists():
         raise FileExistsError("Preserve old runs and use a fresh working directory or a new seed")
@@ -367,7 +399,11 @@ def main(args):
         example=demo,
     )
     record.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-    print(json.dumps({k: result[k] for k in ("passed", "operations", "writes")}, indent=2))
+    print(
+        json.dumps(
+            {k: result[k] for k in ("passed", "operations", "writes", "completions")}, indent=2
+        )
+    )
     if not result["passed"]:
         raise SystemExit("Signal or state check failed. Inspect the JSON report.")
 
@@ -390,5 +426,10 @@ if __name__ == "__main__":
     )
     p.add_argument("--set-tau-ns", type=float, default=80.0)
     p.add_argument("--reset-tau-ns", type=float, default=80.0)
+    p.add_argument(
+        "--follow",
+        action="store_true",
+        help="Keep sampling after the nominal end of an isolated prediction",
+    )
     p.add_argument("--deck-only", action="store_true")
     main(p.parse_args())

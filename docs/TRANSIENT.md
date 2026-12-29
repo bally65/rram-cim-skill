@@ -58,3 +58,7 @@ python3 examples/transfer_sweep.py build/checked --pattern simultaneous
 ```
 
 Adjust `--corner`, `--period-ns`, `--seed` and `--sigma` to stress assumptions. Sigma is the log standard deviation of a fixed per-device conductance multiplier. One seed cannot establish yield. Report the comparator output separately from the raw bitline voltage because auto-zero and switching transients affect the decision.
+
+## Actual completion time
+
+The checked schedule is an integer reference. A different comparator decision can shorten or lengthen the analog search. Use `--mode infer --follow` to keep the external clock running beyond the planned return. Read `completions` in the result to distinguish an early or late correct symbol from a wrong symbol or an unobserved flag. A correct symbol with an incorrect internal decision still fails the strict regression. Energy to the first observed flag is listed separately from the planned measurement window. Do not use a failed check as a supported operating point.
