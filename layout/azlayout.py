@@ -132,11 +132,19 @@ def lane(c, i, join=False, tag=True, top=HIO):
     c.v(2, 3.91, 6.80)
     c.wire("m3", 2.53, 6.80, 3.91, 6.80)
     c.wire("m2", 3.91, 6.12, 3.91, 6.80)
-    c.v(2, 4.37, 8.84)
-    c.wire("m2", 4.37, 7.59, 4.37, 8.84)
-    c.wire("m3", 4.37, 8.84, 8.05, 8.84)
-    c.v(2, 8.05, 8.84)
-    c.wire("m2", 8.05, 8.84, 8.05, top - 0.20)
+    if MOVE_CONTACT and i == 7:
+        # Keep the output line away from the displaced sampling-capacitor return.
+        c.v(1, 4.37, 8.76)
+        c.wire("m2", 4.37, 7.59, 4.37, 8.76)
+        c.wire("m1", 4.37, 8.76, 8.05, 8.76, 0.28)
+        c.v(1, 8.05, 8.76)
+        c.wire("m2", 8.05, 8.76, 8.05, top - 0.20)
+    else:
+        c.v(2, 4.37, 8.84)
+        c.wire("m2", 4.37, 7.59, 4.37, 8.84)
+        c.wire("m3", 4.37, 8.84, 8.05, 8.84)
+        c.v(2, 8.05, 8.84)
+        c.wire("m2", 8.05, 8.84, 8.05, top - 0.20)
     for y, xx0 in [(3.40, 0.43), (4.76, 0.43), (8.16, 0.95)]:
         c.v(2, xx0, y)
     # Dedicated M3/MIM/M4 area, no M5. Two isolated contacts. C ≈ 30.19 fF.

@@ -25,3 +25,8 @@ A feedback auto-zero circuit can oscillate in the sample interval even if its ou
 Use the simulator's current sign convention, integrate every independent input rail once, and interpolate waveform boundaries. For ns and mA, V × mA × ns gives pJ. Do not add a regulated internal rail again when its upstream supply is already counted. Record active, idle, program, verification and retry energy separately. Split a burst by the real data-valid events. A model prediction error and a hardware discrepancy are different statistics.
 
 For large sweeps, hold each virtual device's parameters fixed for an entire model run. Check a reduced simulator against a subset of the transistor waveforms. Keep time-domain failures visible even when all static votes agree.
+
+
+### Query ordering and model updates
+
+For variable-latency comparisons, keep the raw total clock count for all tested contexts. A threshold decision tree can minimize group visits by charging a full scan for a miss and only the prefix through the first hit for a success. See the [offline planning example](https://github.com/bally65/rram-cim-skill/blob/main/examples/threshold_plan.py). Test the chosen thresholds and tie-breaking at the lower and upper score boundaries. After tuning, use a second stimulus pattern where many sense channels switch together. Report passing pin examples separately from failures in wider sweeps.

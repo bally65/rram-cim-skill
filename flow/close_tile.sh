@@ -34,7 +34,15 @@ case "$config" in
         case "$config" in
           single6) density=.73; export GUARD=25; ctrl=rtl/fold.sv ;;
           single7) density=.81; export GUARD=10; ctrl=rtl/high7.sv ;;
-          single8) density=.90; export GUARD=10; ctrl=rtl/high8.sv ;;
+          single8)
+            density=.90
+            ctrl=rtl/high8.sv
+            flow=single8.tcl
+            export EIGHT_DRIVE=${EIGHT_DRIVE:-reference}
+            case "$EIGHT_DRIVE" in
+              reference|sized|buffered|fanout|extended) ;;
+              *) echo "Unknown EIGHT_DRIVE profile" >&2; exit 2 ;;
+            esac ;;
         esac
         sed "s/^module rwctrl_${config} /module rwctrl /" "$ROOT/rtl/$config.sv" >"$ctrl" ;;
       guarded4)

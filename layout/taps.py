@@ -5,6 +5,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from edge_tap import finish
+
 n = Path(sys.argv[1])
 s = (n / "fill.def").read_text()
 a, b = s.split("END COMPONENTS", 1)
@@ -31,7 +33,9 @@ for r in sorted(f):
     for want in range(7 + r % 2 * 14, 338, 30):
         pool = [x for x in use if x not in pos and abs(x - want) < 20]
         if pool:
-            t = min(pool, key=lambda x: abs(x - want) + 3 * (x - 1 not in use) + 3 * (x + 1 not in use))
+            t = min(
+                pool, key=lambda x: abs(x - want) + 3 * (x - 1 not in use) + 3 * (x + 1 not in use)
+            )
             pos.add(t)
     assert pos
     loc.extend((x, r) for x in pos)
@@ -49,4 +53,7 @@ for r in sorted(f):
 num = len(re.findall(r"^    - ", a.split("COMPONENTS ")[-1], re.M))
 a = re.sub(r"COMPONENTS \d+ ;", f"COMPONENTS {num} ;", a)
 (n / "tapped.def").write_text(a + "END COMPONENTS" + b)
-print(n, count, "taps", num, "cells")
+print(n, count, "initial taps", num, "cells before edge tap check")
+
+
+finish(n)

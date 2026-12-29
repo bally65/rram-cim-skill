@@ -66,7 +66,10 @@ def collect(run):
                 passive("poly", 7.2, 0.35, n, m)
             chain = ["VGND"] + ["tap" + str(i) for i in range(2 * meta["d"])] + ["vrd"]
             levels = [
-                0.096 + meta.get("dac_shift", 0) + 0.796 * (i + 0.5) / (2 * meta["d"])
+                0.096
+                + meta.get("dac_shift", 0)
+                + 0.796 * (i + 0.5) / (2 * meta["d"])
+                + meta.get("bend", 0.0) * (1 - (i + 0.5) / meta["d"])
                 for i in range(2 * meta["d"])
             ]
             for n, m, frac in zip(chain, chain[1:], np.diff(np.r_[0, levels, 1])):

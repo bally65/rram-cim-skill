@@ -38,6 +38,23 @@ A successful live run requires correct output and sense samples, all selected st
 
 ## Interpret the output
 
-Look in `build/checked/sim/` for the circuit, log, time series and JSON results. A live run can take much longer than the digital regression and produce hundreds of megabytes of data. The voltage is fixed for each corner. The power integral covers the selected action, excludes the off-chip pulse generator and averages digital and analog core current. Repeated runs on the same physical argument require independent calibration.
+Look in `build/checked/sim/` for the circuit, log, time series and JSON results. A live run can take much longer than the digital regression and produce hundreds of megabytes of data. The voltage is fixed for each corner. The power integral covers the selected action, excludes the off-chip pulse generator and averages digital and analog core current. Hardware predictions require independent calibration against the intended physical stack.
 
 The local model uses a two-terminal threshold state law. The speed coefficients, conductance bounds, forming state, device capacitance and high-field clipping are research assumptions. Use `--help` to inspect the parameters. A 640 ns simulated slot does not establish a switching time for a real oxide film. The post-layout circuit includes lumped parasitic capacitances. Metal voltage drop, distributed interconnect, package effects, yield, noise, endurance and retention need dedicated tests.
+
+## Different input and projection encodings
+
+For the [single-ended option](SINGLE_ENDED.md), `--mode shared` searches for an input bit that changes the selected output, programs its byte, checks its companion and reverses the edit. The initial states include a conditioned reference row. Use `--mode live` to change a projection instead. Both expose only pins, the supply and initial conditions to the simulator.
+
+For the eight-feature macro the reference fractions are adjusted by a linear term 0.016 × (1 − 2u), where u = (index + 0.5)/16 for index 0 through 15. The final sense channel returns its output through metal 1 to reduce coupling to the relocated sampling node. These settings apply to this model and layout. Check the threshold sweep again for any new device measurements.
+
+## Isolate the read circuit
+
+With the macro checks and local model include in place, two independent schedules can test every physical comparator threshold. They use synthetic score patterns and directly drive the analog macro. The mixed schedule distributes different scores over the lanes. The simultaneous schedule sets all eight lanes one score below the boundary, then exactly on it. Both exit unsuccessfully on any wrong or weak bit.
+
+```sh
+python3 examples/transfer_sweep.py build/checked --pattern mixed
+python3 examples/transfer_sweep.py build/checked --pattern simultaneous
+```
+
+Adjust `--corner`, `--period-ns`, `--seed` and `--sigma` to stress assumptions. Sigma is the log standard deviation of a fixed per-device conductance multiplier. One seed cannot establish yield. Report the comparator output separately from the raw bitline voltage because auto-zero and switching transients affect the decision.

@@ -71,3 +71,9 @@ python3 skills/rram-cim/scripts/route_audit.py build/tree-check/stage/shell
 The final audit returns an error for unresolved physical or timing checks. It independently reads the geometry report, detailed routing result, extracted timing section, terminal mapping and connectivity map. It also records SHA-256 digests of the files used. A map on disk cannot prove the original connectivity comparison is current. Re-run the flow when changes are made. These checks do not include foundry qualification of the research layer.
 
 For a local device library, see the [post-route test](TRANSIENT.md). Use the 4-feature profile as a starting point. The 5- and 6-feature layouts place more pressure on the available routing channels. Changing a tool, the kit, RTL parameters or floorplan can change closure.
+
+## Eight-feature routing experiment
+
+The eight-feature example uses `--single-ended --d 8`. The floorplan shifts the sampling contact on the last channel to clear the power stripe, and places two extra well contacts beside the first pair of digital rows. The routing script allows imperfect global guides so the detailed router can attempt to resolve the remaining conflicts. It still checks the final wire violations, merged geometry and the netlist. A completed route with a non-empty electrical violation list is not closed.
+
+The optional `EIGHT_DRIVE` variable selects `reference`, `buffered`, `sized`, `fanout` or `extended`. These alternatives probe the effects of resizing weak gates and buffering long connections. The gate-level changes are specific to the example netlist. The script checks the identity of each modified cell. If a cell differs, regenerate your drive changes from the actual timing report. Inspect the power and ground connections even for successful detailed routes. See the [validation notes](VALIDATION.md) for supported claims.

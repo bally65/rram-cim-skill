@@ -25,6 +25,8 @@ If input tables and projection rows use different cell encodings, read the [arch
 
 For generated physical examples run `python3 scripts/route_audit.py PATH/TO/stage/shell`. It checks the saved evidence for address gaps, geometry errors, routing issues and post-extraction timing limits. It returns a nonzero exit code when listed checks fail. A clean audit still requires the actual waveform experiment.
 
+Use the [threshold planning guide](https://github.com/bally65/rram-cim-skill/blob/main/docs/INTERFACE.md#recompute-an-ordering) to optimize the number of comparison groups. Preserve the integer output for every input, a deterministic tie rule and a finite worst-case depth.
+
 The [companion hardware](https://github.com/bally65/rram-cim-skill) supplies a matching controller, an ideal device testbench and physical generators. Read its installation notes only for hardware work. Verify any alternative design's byte ordering and voltage conventions before reusing the helpers.
 
 End with the strongest supported operating point, its failure boundary, and evidence paths. Identify bounds that remain unknown. A successful simulation alone supplies neither manufacturing price nor endurance data.

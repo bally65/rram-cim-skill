@@ -63,6 +63,12 @@ python3 skills/rram-cim/scripts/cim_audit.py energy --help
 python3 skills/rram-cim/scripts/cim_audit.py rewrite --help
 ```
 
+## Plan the score comparisons
+
+Run `python3 examples/threshold_plan.py --d 6` to optimize the threshold ordering on a synthetic image. Use `--hex` with a compatible byte image to test another workload locally. The [interface notes](docs/INTERFACE.md) describe the read-count objective. Re-synthesize and recheck any controller changes before using the resulting schedule.
+
+The [macro test](docs/TRANSIENT.md#isolate-the-read-circuit) exercises all eight sensing lanes just below and at each threshold. It is useful for detecting changes that a two-symbol inference might miss.
+
 ## Reuse
 
 [MIT](LICENSE) covers the project code and documentation. External PDKs, third-party cell libraries, deck implementations, tools and their licenses are separate. The repository contains no personal simulation archive, trained weight image or third-party process library.

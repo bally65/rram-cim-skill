@@ -55,6 +55,12 @@ python3 skills/rram-cim/scripts/cim_audit.py map build/input6/electrodes.csv
 
 [電路模擬步驟](docs/TRANSIENT.md) 說明如何用本機提供的元件模型，在一次暫態模擬裡改寫一個權重、再次推論，接著還原並確認結果。可以用 `route_audit.py` 檢查版圖、連線紀錄及時序，並保留檔案摘要。請一起看[驗證範圍與限制](docs/VALIDATION.md)。
 
+## 針對新權重調整速度
+
+`python3 examples/threshold_plan.py --d 6` 會用合成權重計算比較次序，列出全部 1,024 組輸入的平均時脈數。也可以用 `--hex` 指定本機相容的權重檔。結果只影響搜尋順序，無法從中推算實際功耗。更動控制器後，仍需重新驗證電路和版圖。
+
+[模擬證據](docs/VALIDATION.md) 列出各版本已經做過的檢查。實體生產價格、額外材料、初次成形與耐寫次數仍要另外確認。請勿把公開程式碼視為可直接投片的設計套件。
+
 ## 安裝 Skill
 
 把 `skills/rram-cim` 複製到 Codex 的技能目錄，保留同名的既有安裝。

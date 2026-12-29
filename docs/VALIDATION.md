@@ -49,4 +49,14 @@ The three single-ended input variants passed logic tests using seed 123. Each ch
 
 The 6-feature single-ended layout passed both routed and independent geometry checks. The connectivity comparison matched 4,097 nets and 8,096 normalized circuit elements. All five tested digital timing corners had positive setup and hold slack at 32 ns under the assumed macro timing. Regenerating the macro and merging the same routed digital design reproduced the extracted network.
 
-The seven- and eight-feature layouts passed standalone macro checks. Those checks establish the drawn array geometry and its extracted CMOS selector connections. Treat full-tile closure and pin-level rewriting as separate experiments.
+The seven- and eight-feature layouts also passed standalone macro checks. Those checks establish the drawn array geometry and extracted CMOS selector connections. Full-tile results are reported separately below.
+
+## Eight-feature analog calibration
+
+One isolated macro sweep checked both input orientations across all 16 match thresholds, with eight sensing lanes per aperture. The original configuration produced 5 errors in 256 binary decisions. Adjusting the resistor lengths and changing the final output return to metal 1 brought that particular test to 0 errors in 256 decisions. A separate sweep placed all eight lanes immediately below, then at, each threshold. It also returned 0 errors in 256 decisions. These nominal cases used 1.8 V, 25 °C and 20 ns per clock.
+
+The example's `reference` eight-feature placement was routed using the optional global congestion allowance. Its final detailed and independently checked geometry were clear with two added physical-only well contacts. The transistor-network comparison mapped 4,597 nets. There were 25 reported slew or load violations at the cold slow corner. Alternative drive strengths must be judged from their own reports. The reference case is not an electrical signoff.
+
+The input reference row has separate coverage. On the six-feature example the two input legs were evaluated at both array boundaries and across four threshold codes. All 128 expected lane values were observed under nominal external control of the macro. This check excludes controller timing.
+
+An additional test of the original four-feature base profile used one continuous electrical transient. With synthetic seed 123, changing one bit at address 33 switched the prediction from 15 to 8 and restoring the byte recovered 15. None of the 1,008 untargeted devices crossed a state boundary. This is a demonstration of the configured dynamic model. No hardware endurance is implied.

@@ -2,7 +2,6 @@
 All divider nodes, current paths, and calibration code taps are physically drawn."""
 
 import numpy as np
-
 from coregen import AW, WLW, v12
 from primitives import polyres
 
@@ -191,11 +190,14 @@ def reg(c, y0, inset=False, dense=False):
 
 
 SHIFT = 0.0
+BEND = 0.0
 
 
 def values(d):
     n = 2 * d
-    return np.array([0.096 + SHIFT + 0.796 * (i + 0.5) / n for i in range(n)])
+    return np.array(
+        [0.096 + SHIFT + 0.796 * (i + 0.5) / n + BEND * (1 - 2 * (i + 0.5) / n) for i in range(n)]
+    )
 
 
 def ladder(c, d, y0, ht, levels=None):

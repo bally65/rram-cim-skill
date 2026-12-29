@@ -26,3 +26,11 @@ During inference the controller reads U and Z, then performs a bit-by-bit search
 The optional tree controller uses the same packed image and pulse settings as the compact controller. The first thresholds for 4, 5 and 6 features are 7, 8 and 9 matches, respectively. A hit stores the first passing symbol and selects a higher branch. A miss requires all four groups to fail before selecting a lower branch. At a leaf, the stored symbol is the lowest-index candidate at the maximum score. For the all-zero case the initial winner is 0.
 
 The score intervals form a fixed tree of at most five levels. The search order was chosen to reduce the number of group reads on representative scores. The mapping stays correct for other images, though their latency may differ. The same four registers count pulse ticks during writes. The integer evaluator in `examples/queries.py` exposes every group, threshold and expected comparator byte. The regression checks individual prediction latency against that independent schedule for every input pair.
+
+## Recompute an ordering
+
+Use `python3 examples/threshold_plan.py --d 6 --depth 5` for a reproducible example. With a different image pass `--hex path/to/image.hex`, using one packed hexadecimal byte per token. The output lists the root threshold, the miss and hit child of each node, and group counts for the synthesized and proposed trees. Child zero ends the search.
+
+The dynamic program covers an integer interval with a fixed remaining depth. For each feasible threshold, it sums the immediate number of group visits and the optimum costs of the two smaller score intervals. It rejects branches that cannot represent all integer outcomes within the remaining depth. Workloads assign equal weight to each of the 1,024 input pairs. The objective includes early exit after a hit. This procedure does not optimize transistor delays, power or prediction quality.
+
+The planner verifies the chosen tree with a separate scan. A depth cap of five is used by the example controllers. A changed image can use the original logic without recompilation. To change the actual tree, update the corresponding root and transition table in both RTL and the checking model, then re-run the regression and the integrated flow.

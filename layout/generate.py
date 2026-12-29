@@ -8,14 +8,13 @@ import os
 import shutil
 from pathlib import Path
 
+import azlayout
+import bias
 import gdstk as gd
 import numpy as np
-
-import azlayout
-from single import mapping, connect, refine
-from channels import protect, open_rows
-import bias
-from assemble import prepare, check
+from assemble import check, prepare
+from channels import open_rows, protect
+from single import connect, mapping, refine
 from wrapper import generate, lefinfo, mk_lib, wrapper
 
 
@@ -62,6 +61,7 @@ def make(
         Path("stage").mkdir()
         azlayout.GAIN_L = gain
         bias.SHIFT = shift
+        bias.BEND = 0.016 if single and d == 8 else 0.0
         bias.SHORT_RAILS = tree or guarded or single
         azlayout.MOVE_CONTACT = single and d == 8
         cell = prepare(d, name=name, reg=True, packed=d > 4, short=short and d > 4, single=single)
@@ -111,6 +111,8 @@ def make(
                         json.loads(plan.read_text()),
                         gain_l=gain,
                         dac_shift=shift,
+                        bend=bias.BEND,
+                        bias_left=single and d == 8,
                         policy="tree" if tree or single else "binary",
                         single=single,
                     ),
@@ -179,6 +181,7 @@ def make(
             else "base",
             gain_L_um=gain,
             dac_fraction_shift=shift,
+            dac_fraction_bend=bias.BEND,
             cmos_checks="passed" if tech else "not run",
             oxide_process="hypothetical",
             scope="macro only, full-chip interconnect not included",
