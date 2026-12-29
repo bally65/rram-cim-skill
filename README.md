@@ -1,0 +1,60 @@
+# RRAM compute-in-memory skill and hardware
+
+A Codex skill, synthesizable controller and physical generators for studying rewritable resistive-memory inference. [繁體中文說明](README.zh-TW.md)
+
+This research example uses two independently selectable resistive devices per weight. It programs a byte, checks two decision windows, retries once on failure, then uses the array for parallel binary similarity scores. The public exercises use generated data, so they can run without a language corpus.
+
+**Scope.** This is a simulation and layout study. The oxide contacts are hypothetical, no hardware has been fabricated, and no fabrication price is established. A successful macro check does not certify a complete die or its endurance.
+
+## Try the checks
+
+```sh
+git clone https://github.com/bally65/rram-cim-skill.git
+cd rram-cim-skill
+make check
+```
+
+Python 3.10+ is enough for the checks above. They cover synthetic energy integration, incomplete traces, repeated state changes, disturbance, mapping failures and capacity accounting.
+
+| Command | What it runs | Additional tools |
+| --- | --- | --- |
+| `make rtl` | Both controllers, three packed widths, full memory loading, byte overwrite, stuck-cell injection, all 1,024 contexts and 256 consecutive predictions | Icarus Verilog and vvp |
+| `make spice` | A two-device SET/RESET experiment on one continuous state trace, including an intentionally weak pulse | NumPy and ngspice |
+| `make macro` | A physical macro, research contact overlay and electrode-map audit | NumPy and gdstk |
+| [Physical flow](docs/PHYSICAL.md) | Optional synthesis, detailed routing, extraction and connectivity checks with a local kit | SKY130 files, KLayout, Magic, Yosys and OpenROAD |
+
+The geometry examples use a fixed 32-symbol alphabet. Only the four parameter tables contribute independent weights. The width is configurable.
+
+| Features per embedding | Binary parameters | Image size | Hypothetical oxide devices |
+| ---: | ---: | ---: | ---: |
+| 4 | 512 | 64 B | 1,024 |
+| 5 | 640 | 80 B | 1,280 |
+| 6 | 768 | 96 B | 1,536 |
+
+These counts describe the generated arrays. The routing, functional checks and operating envelope of the entire design must be evaluated separately. See the [pin protocol](docs/INTERFACE.md) for timing and the mapping between addresses, groups and lanes.
+
+## Install the Codex skill
+
+Copy only the skill folder into a new location under the Codex skills directory. The rest of this repository is useful for the hardware examples.
+
+```sh
+dest="${CODEX_HOME:-$HOME/.codex}/skills"
+mkdir -p "$dest"
+test ! -e "$dest/rram-cim" && cp -R skills/rram-cim "$dest/"
+```
+
+Example prompt
+
+> Use $rram-cim to audit a rewritable crossbar. Show which weight count fits after routing, verify A → B → A, and compare energy per prediction on matched inputs.
+
+The skill includes a [verification guide](skills/rram-cim/references/verification.md) and a [physical closure guide](skills/rram-cim/references/physical.md). You can also run the CLI directly.
+
+```sh
+python3 skills/rram-cim/scripts/cim_audit.py capacity --symbols 32 --features 6 --cells 1536
+python3 skills/rram-cim/scripts/cim_audit.py energy --help
+python3 skills/rram-cim/scripts/cim_audit.py rewrite --help
+```
+
+## Reuse
+
+[MIT](LICENSE) covers the project code and documentation. External PDKs, third-party cell libraries, deck implementations, tools and their licenses are separate. The repository contains no personal simulation archive, trained weight image or third-party process library.

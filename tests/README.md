@@ -1,0 +1,1 @@
+The Python tests use synthetic inputs. Run them from the project root with `python3 -m unittest discover -s tests -v`. The RTL tests additionally require Icarus Verilog. Use `python3 examples/rtl_demo.py --seed 71 --d 4 5 6` to vary the synthetic data. A failing waveform, a tolerance error, or an inconsistent mapping must produce a nonzero exit status.

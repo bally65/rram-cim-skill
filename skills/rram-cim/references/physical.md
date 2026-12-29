@@ -1,0 +1,10 @@
+# Physical verification and evidence
+
+- Obtain the actual geometry from the floorplan and legal placement rows. Distinguish the chip outline, usable core, analog macro, routing channels and digital standard cells. A macro bounding box already contains its internal cells.
+- Use consistent coordinate units. Make contact locations and electrode polarity explicit, and check conductor enclosure, overlap and unintended vias at every cell. Mark an unsupported thin film on a dedicated research layer and keep the CMOS-only view separately.
+- Save logical-to-physical bit maps for every candidate. A complete set of checks includes packed readback, router connectivity, independent layout rules, device/net matching, and timing at the control–analog boundary. Record global congestion, detailed shorts and well-spacing errors separately.
+- If an analog block is opaque to a digital tool, use a separately verified transistor netlist for it. Compare a flattened extraction against the digital CDL plus the analog schematic. Preserve gate, bulk, polarity and each indexed electrode. Only normalize electrically identical parallel fingers or symmetric internal folds. A device count alone is not a connectivity check.
+- Recompute the budget after adding erase, program, level shifting, precharge, sense references, control, retry logic, isolation and pads. If rows are split around a hard macro, verify both digital regions after filler and tap insertion. Never fix a report by excluding a real short from the check.
+- For clock claims, distinguish characterized timing from a Liberty interface assumption. Check the slowest measured comparator output and the next capture edge. A successful global route with unresolved detailed violations does not establish fit.
+
+Record the strongest passing configuration and the next failure, the exact tested set, all process assumptions, and how to reproduce. A physical process quotation is independent from the area comparison. [Tiny Tapeout's historical TT08 announcement](https://tinytapeout.com/news/tt08-open/) and [current analog restrictions](https://tinytapeout.com/specs/analog/) illustrate why.

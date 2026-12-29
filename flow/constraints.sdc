@@ -1,0 +1,8 @@
+create_clock -name main -period $period [get_ports clk]
+set_clock_uncertainty 0.25 [get_clocks main]
+set_input_delay -max 2.0 -clock main [all_inputs -no_clock]
+set_input_delay -min 0.45 -clock main [all_inputs -no_clock]
+set_output_delay -max 2.0 -clock main [all_outputs]
+set_output_delay -min -0.05 -clock main [all_outputs]
+set_input_transition 0.20 [all_inputs -no_clock]
+set_load 0.015 [all_outputs]

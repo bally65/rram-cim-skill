@@ -1,0 +1,131 @@
+// TiOx read/program controller. ui and uio need only be valid at acceptance.
+// ui[7]=1: row-byte write, ui[6:0]=physical byte, uio=data.
+// 0x20 read back address uio[6:0]. 0x10 logically erase all bytes.
+// 01axxxxx start with x,z=uio[4:0]. a repeats. 0x08 set pulse length (uio[3:0]+1)
+// Each read starts with an analog autozero interval. Two distinct thresholds verify writes.
+// uo[7] completion, [6] busy, [5] error, [4:0] character. During a raw read
+// uo holds the complete byte, data valid at the documented fixed response cycle.
+module rwctrl #(parameter D=8, parameter PACK=0) (
+ input wire clk,rst_n,ena,input wire [7:0] ui_in,uio_in,output wire [7:0] uo_out,
+ input wire [7:0] q,output wire [31:0] a,b,output wire [15:0] x0,x1,dac,
+ output wire [3:0] sel,output wire [7:0] dp,dn,
+ output wire resetb,zero,active,phase
+);
+localparam N=2*D, B=$clog2(N+1), ED=((D<=4)||PACK)?4:8, R=(PACK?4*D:(2*ED+N));
+localparam IDLE=0,PRE=1,ARM=2,FIRE=3,REST=4,SENSE=5,DONE=6,RAWOUT=7;
+localparam U=0,V=1,M=2,RAW=3,LO=4,HI=5,EXT_U=6,EXT_V=7;
+reg [2:0] state,taskid;
+reg [4:0] x,z,winner;
+reg [6:0] ptr;
+reg [7:0] data;
+reg [N-1:0] feat;
+reg [1:0] group,op;
+reg [B-1:0] best,mask;
+reg strobe,retry,failed,stream,clearing;
+reg [3:0] width_reg,timer;
+wire [B-1:0] probe=best|mask;
+wire reading=state==SENSE;
+wire writing=state==PRE || state==ARM || state==FIRE || state==REST;
+wire busy=state!=IDLE;
+wire mat=reading && taskid==M;
+wire upath=(taskid==U)||(PACK && taskid==EXT_U);
+wire [4:0] letter=upath?x:z;
+wire extra=PACK && (taskid==EXT_U||taskid==EXT_V);
+wire [4:0] extra_row=8+(upath?0:(D-4))+((D==6)?(letter>>4):0);
+wire [1:0] extra_sel=(D==6)?letter[3:2]:letter[4:3];
+wire [7:0] highbits=(D==6)?(q>>{letter[1:0],1'b0}):(q>>letter[2:0]);
+wire emb=taskid==U || taskid==V || extra;
+wire [4:0] eindex=((taskid==U)?0:ED)+((ED==4)?(letter>>3):(letter>>2));
+wire [1:0] egroup=(ED==4)?letter[2:1]:letter[1:0];
+wire [4:0] rowidx=(reading && emb)?(extra?extra_row:eindex):ptr[6:2];
+wire [1:0] block=(mat?group:((reading && emb)?(extra?extra_sel:egroup):ptr[1:0]));
+wire [7:0] ef=((ED==4)&&letter[0])? (q>>4) :q;
+wire [4:0] threshold=mat?((probe>N)?N:probe):(taskid==LO?((N+2)/4):taskid==HI?(N-((N+2)/4)+1):((N+1)/2));
+wire both_rst=op==0;
+wire first_set=op==1;
+wire burn=state==FIRE;
+wire parking=state==PRE;
+wire [7:0] driven=(both_rst?{8{!burn}}:((first_set?~data:data)&{8{burn}}));
+assign resetb=!(writing&&both_rst);
+assign zero=!(reading || (writing&&both_rst));
+assign active=reading;
+assign phase=reading&&strobe;
+assign sel=parking?4'hf:((reading||writing)?(4'b1<<block):4'b0);
+assign dp=~(driven&{8{writing}});
+assign dn=(~driven)&{8{writing}};
+wire [31:0] addressed=(32'd1<<rowidx);
+localparam [31:0] matrix_rows=({32{1'b1}}>>(32-N))<<(R-N);
+wire [31:0] chosen=mat?matrix_rows:addressed;
+assign a=chosen&{32{reading||(burn&&op!=2)}};
+assign b=chosen&{32{reading||(burn&&op!=1)}};
+assign x0={{(16-N){1'b0}},{N{reading}} & (mat ? ~feat:{N{1'b0}})};
+assign x1={{(16-N){1'b0}},{N{reading}} & (mat ? feat:{N{1'b1}})};
+assign dac=16'd1<<(threshold-1);
+wire [3:0] q4=(|q[3:0])?q[3:0]:q[7:4];
+wire [1:0] q2=(|q4[1:0])?q4[1:0]:q4[3:2];
+wire [2:0] lead={~|q[3:0],~|q4[1:0],~q2[0]};
+wire found=(|q)&&(probe<=N);
+always @(posedge clk)begin
+ if(!rst_n)begin
+  state<=IDLE;failed<=0;stream<=0;clearing<=0;winner<=0;strobe<=0;
+  taskid<=0;op<=0;retry<=0;best<=0;mask<=1<<(B-1);width_reg<=15;
+ end else case(state)
+  IDLE:begin
+   failed<=0;strobe<=0;retry<=0;op<=0;clearing<=0;stream<=0;
+   if(ena && (ui_in[7] || ui_in==8'h10))begin
+    ptr<=ui_in[7]?ui_in[6:0]:0;data<=ui_in[7]?uio_in:0;clearing<=!ui_in[7];
+    if(ui_in[7]&&ui_in[6:2]>=R)begin state<=DONE;failed<=1;end
+    else state<=PRE;
+   end else if(ena && ui_in==8'h20)begin
+    ptr<=uio_in[6:0];taskid<=RAW;state<=SENSE;
+    if(uio_in[6:2]>=R)begin state<=DONE;failed<=1;end
+   end else if(ena&&ui_in[7:6]==2'b01)begin
+    x<=ui_in[4:0];z<=uio_in[4:0];stream<=ui_in[5];state<=SENSE;taskid<=U;
+   end else if(ena && ui_in==8'h08)begin width_reg<=uio_in[3:0];state<=DONE;end
+  end
+  PRE:state<=ARM;
+  ARM:begin state<=FIRE;timer<=width_reg;end
+  FIRE:begin if(timer==0)state<=REST;else timer<=timer-1'b1;end
+  REST:begin
+   if(op==2)begin state<=SENSE;taskid<=LO;strobe<=0;end
+   else begin state<=PRE;op<=op+1'b1;end
+  end
+  SENSE:begin
+   strobe<=~strobe;
+   if(strobe)case(taskid)
+    U:begin feat[D-1:0]<=ef[D-1:0];taskid<=PACK?EXT_U:V;end
+    EXT_U:begin feat[D-1:0]<=((feat[D-1:0]&15)|(highbits<<4));taskid<=V;end
+    V,EXT_V:begin
+     if(extra)feat[N-1:D]<=((feat[N-1:D]&15)|(highbits<<4));
+     else feat[N-1:D]<=ef[D-1:0];
+     taskid<=(PACK&&!extra)?EXT_V:M;winner<=0;
+     group<=0;mask<=1<<(B-1);best<=0;
+    end
+    M:begin
+     if(found)begin winner<={group,lead};best<=probe;end
+     if(found || group==3 || probe>N)begin
+      if(mask[0] || (found&&probe==N))state<=DONE;
+      else begin group<=0; mask<=mask>>1;end
+     end else group<=group+1'b1;
+    end
+    RAW:begin data<=q;state<=RAWOUT;end
+    LO,HI:begin
+     if(q!=data)begin
+      if(retry)begin failed<=1;state<=DONE;end
+      else begin retry<=1;op<=0;state<=PRE;end
+     end else if(taskid==LO)taskid<=HI;
+     else if(clearing && (ptr!=4*R-1))begin ptr<=ptr+1'b1;op<=0;retry<=0;state<=PRE;end
+     else state<=DONE;
+    end
+   endcase
+  end
+  RAWOUT:state<=IDLE;
+  DONE:begin
+   if(stream && !failed && ena)begin x<=z;z<=winner;taskid<=U;state<=SENSE;strobe<=0;end
+   else state<=IDLE;
+  end
+  default:state<=IDLE;
+ endcase
+end
+assign uo_out=(state==RAWOUT)?data:{state==DONE,busy,failed,winner};
+endmodule

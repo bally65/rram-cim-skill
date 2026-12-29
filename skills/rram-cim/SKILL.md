@@ -1,0 +1,26 @@
+---
+name: rram-cim
+description: Design or review rewritable resistive-memory compute-in-memory arrays, including TiOx memristor crossbars, write–verify control, mixed-signal layout, and energy measurements. Use for RRAM/ReRAM CIM, 憶阻器存算一體、可改寫權重、晶片面積與功耗驗證.
+---
+
+# Rewritable RRAM compute in memory
+
+Start by separating three questions. Can the intended process be ordered within the budget? How many independent parameters survive the complete footprint? Can those parameters be overwritten and used by the same operating circuit? State separately which questions the evidence can answer.
+
+Use the caller's real model, pin contract, process and baseline when supplied. Keep a working copy of prior evidence. For an unspecified starting point, the [reference architecture](references/architecture.md) describes a small differential array, a single-supply write path and shared sensing. It is an example, not a technology constraint.
+
+## Work by the evidence needed
+
+- For sizing, count logical bits, physical elements, addressable bytes, padding and independent weights separately. Include selectors, access to both polarities, sense channels, voltage generation, calibration, control, spacing, and routing. Test whole configurations. Treat unsupported material layers or an expired shuttle offer as conditions on any estimate.
+- For write feasibility, use [rewrite and disturbance tests](references/verification.md). Exercise both directions on one live state. Trace the voltage across the memory film under simultaneous writes. Check every unselected element, both members of a pair, verification margins, error handling and subsequent inference. Keep modeled timing and measured device timing distinct.
+- For a layout or area claim, consult [physical closure](references/physical.md). Preserve the functional candidate and every failed configuration. Show which layers are foundry-defined and which are conceptual. Record routed geometry, independent checks and reachability from external pins.
+- For performance, integrate supply power over matched complete operations. State whether programming, waiting, and off-chip energy are included. Count only correct, settled operations. For variable-latency searches, divide total outputs by total elapsed time. Compare the same inputs against a matched digital reference.
+- For reuse, run tests on a clean copy. Keep personal paths, credentials, raw user data, unlicensed process libraries and third-party binaries outside a publishable tree. Preparing a skill does not require any network upload.
+
+## Local helpers
+
+From this skill's directory, run `python3 scripts/cim_audit.py demo` for an offline sanity check. Use `python3 scripts/cim_audit.py --help` for the CSV contracts, then `python3 scripts/pulse_pair.py` to demonstrate a stateful rewrite and a deliberately failed write. They need only Python 3.10+. The examples use synthetic inputs.
+
+The [companion hardware](https://github.com/bally65/rram-cim-skill) supplies a matching controller, an ideal device testbench and physical generators. Read its installation notes only for hardware work. Verify any alternative design's byte ordering and voltage conventions before reusing the helpers.
+
+End with the strongest supported operating point, its failure boundary, and evidence paths. Identify bounds that remain unknown. A successful simulation alone supplies neither manufacturing price nor endurance data.
