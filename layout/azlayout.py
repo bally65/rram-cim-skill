@@ -7,6 +7,7 @@ from matrix import PITCH
 
 HIO = 14.96
 GAIN_L = 0.15
+MOVE_CONTACT = False
 
 
 def lane(c, i, join=False, tag=True, top=HIO):
@@ -148,11 +149,19 @@ def lane(c, i, join=False, tag=True, top=HIO):
     c.b("m3", 2.48, 10.15, 6.72, 14.915)
     c.box("mim", 4.60, 12.82, 3.70, 3.70)
 
-    c.stack(6.40, 9.52, 2, 4)
-    c.wire("m3", 6.40, 9.52, 6.80, 9.52, 0.36)
-    c.box("v3", 6.03, 12.82, 0.2, 0.2)
-    c.wire("m4", 6.4, 9.52, 6.4, 12.82, 0.4)
-    c.wire("m4", 6.4, 12.82, 6.03, 12.82, 0.4)
+    if MOVE_CONTACT and i == 7:
+        # Shift the top-plate line away from the same x-track as a 1.6 um supply stripe.
+        c.v(2, 6.40, 9.52)
+        c.v(3, 3.60, 9.52)
+        c.wire("m3", 3.60, 9.52, 6.80, 9.52, 0.36)
+        c.box("v3", 3.60, 12.82, 0.2, 0.2)
+        c.wire("m4", 3.60, 9.52, 3.60, 12.82, 0.4)
+    else:
+        c.stack(6.40, 9.52, 2, 4)
+        c.wire("m3", 6.40, 9.52, 6.80, 9.52, 0.36)
+        c.box("v3", 6.03, 12.82, 0.2, 0.2)
+        c.wire("m4", 6.4, 9.52, 6.4, 12.82, 0.4)
+        c.wire("m4", 6.4, 12.82, 6.03, 12.82, 0.4)
     for x, n in [(1.61, dn), (2.07, dp), (8.05, q)]:
         c.port("m2", x - 0.14, top - 1.14, x + 0.14, top - 0.06, n, "OUTPUT" if n == q else "INPUT")
     for x, y, name in [

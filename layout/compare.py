@@ -12,7 +12,9 @@ import numpy as np
 
 def cdl(file):
     lib = {}
-    for line in re.sub(r"\n\+\s*", " ", Path(file).read_text().lower()).replace("\\", "").splitlines():
+    for line in (
+        re.sub(r"\n\+\s*", " ", Path(file).read_text().lower()).replace("\\", "").splitlines()
+    ):
         t = line.split()
         if not t:
             continue
@@ -46,13 +48,15 @@ def collect(run):
         def x(n):
             return mp.get(n, scope + "/" + n)
 
-        if name == mac:
+        if name == mac.lower():
 
             def sub(n):
                 return mp.get(n.lower(), "am_" + n.lower())
 
             for _, d, g, s, bulk, k, w, l in info["devices"]:
-                a.append((k + "fet_01v8", round(l * 1000), round(w * 1000), *map(sub, [d, g, s, bulk])))
+                a.append(
+                    (k + "fet_01v8", round(l * 1000), round(w * 1000), *map(sub, [d, g, s, bulk]))
+                )
             chain = ["supply"] + [f"div{i}" for i in range(1, 5)] + ["targ", "VGND"]
 
             def passive(k, h, w, n, m):
@@ -167,9 +171,9 @@ def collapse(parts, pins, verbose=False):
             "identical internal junctions",
             sum(len(j[0]) - 1 for j in changes),
             len(parts),
-            Counter(j[0][0].split("/")[1] if "/" in j[0][0] else "anon" for j in changes).most_common(
-                3
-            ),
+            Counter(
+                j[0][0].split("/")[1] if "/" in j[0][0] else "anon" for j in changes
+            ).most_common(3),
         )
         print("nodes", len({n for a in parts for n in a[3:]}))
     return parts, changes
@@ -191,7 +195,12 @@ def check(name):
     def graph(components):
         nodes = defaultdict(list)
         for typ, l, w, g, b, x, y in components:
-            for k, q, r, s, u in ((0, g, b, x, y), (1, b, g, x, y), (2, x, y, g, b), (2, y, x, g, b)):
+            for k, q, r, s, u in (
+                (0, g, b, x, y),
+                (1, b, g, x, y),
+                (2, x, y, g, b),
+                (2, y, x, g, b),
+            ):
                 nodes[q].append((typ, l, w, k, r, s, u))
         return nodes
 

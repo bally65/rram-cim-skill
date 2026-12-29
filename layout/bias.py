@@ -62,7 +62,7 @@ def left(c, y0):
 SHORT_RAILS = False
 
 
-def reg(c, y0, inset=False):
+def reg(c, y0, inset=False, dense=False):
     c.at(WLW + AW, y0)
     # Ground and power from vertical source-line-driver straps.
     for x, yy in [(0.175, 10.20), (0.635, 9.52)]:
@@ -127,7 +127,13 @@ def reg(c, y0, inset=False):
     c.v(1, 10.9, 1.97)
     c.tag("m2", 10.9, 3.15, "left")
     c.tag("m2", 13.3, 3.15, "bias")
-    v12(c, 11.50, 5.88, 12.92)
+    if dense:
+        c.v(1, 11.50, 5.88)
+        c.wire("m2", 11.50, 5.88, 12.08, 5.88)
+        c.wire("m2", 12.08, 5.88, 12.08, 12.92)
+        c.v(2, 12.08, 12.92)
+    else:
+        v12(c, 11.50, 5.88, 12.92)
     v12(c, 12.70, 5.88, 6.12)
     # Tail and shutdown transistors.
     c.diff("p", 15.03, 3.35, 16.95, 4.61)
@@ -199,7 +205,10 @@ def ladder(c, d, y0, ht, levels=None):
     f = np.diff(np.r_[0, levels, 1.0])
     assert len(f) == n + 1 and min(f) > 0
     c.at(WLW + AW, y0)
-    xs = [1.15 + 1.38 * j for j in range(n + 1)]
+    if n <= 12:
+        xs = [1.15 + 1.38 * j for j in range(n + 1)]
+    else:
+        xs = [1.15] + [2.20 + 2.02 * (j // 2) + 1.24 * (j % 2) for j in range(n)]
     assert xs[-1] < 18.2
     # All resistor bodies have the same width. Only the marked length is counted.
     ls = np.rint(f * 2640.0 * 0.4 / 48.2 * 100.0) / 100.0
@@ -207,6 +216,11 @@ def ladder(c, d, y0, ht, levels=None):
     for j, x in enumerate(xs):
         center = 13.12
         polyres(c, x, center, ls[j], 0.40)
+        if n > 12 and j and x - xs[j - 1] < 0.9:
+            assert ls[j] == ls[j - 1]
+            for sg in [-1, 1]:
+                cy = center + sg * (ls[j] / 2 + 0.17)
+                c.b("npc", xs[j - 1], cy - 0.26, x, cy + 0.26)
         for sign in [-1, 1]:
             yc = center + sign * (ls[j] / 2 + 0.17)
             target = 15.78 if sign == 1 else 10.54
@@ -220,30 +234,57 @@ def ladder(c, d, y0, ht, levels=None):
         else:
             v12(c, x, 10.54, 10.20)
     # n is even; last top end is VRD.
-    c.wire("m1", xs[-1], 15.78, xs[-1] + 0.5, 15.78, 0.30)
-    v12(c, xs[-1] + 0.5, 15.78, 15.64)
-    if n != 12:
+    path_end = 18.21 if n == 16 else xs[-1] + 0.5
+    c.wire("m1", xs[-1], 15.78, path_end, 15.78, 0.30)
+    v12(c, path_end, 15.78, 15.64)
+    if n not in (12, 16):
         c.wire("m3", xs[-1] + 0.5, 15.64, 18.21, 15.64, 0.38)
         c.v(2, 18.21, 15.64)
     c.box("m3", 18.21, 15.64, 0.70, 0.38)
-    for j in range(n):
-        sx = xs[j + 1]
-        gx = sx + 0.32
-        dx = sx + 0.64
-        c.diff("n", sx - 0.21, 16.86, dx + 0.21, 18.36)
-        c.co(sx, 17.14)
-        c.v(1, sx, 17.14)
-        c.co(dx, 18.08)
-        c.b("po", gx - 0.075, 16.70, gx + 0.075, 18.78)
-        c.pg(gx, 18.78)
-        px = sx + 0.46
-        c.wire("m1", gx, 18.78, px, 18.78, 0.28)
-        c.v(1, px, 18.78)
-        c.wire("m2", px, 18.78, px, ht - y0 - 0.20)
-        c.port("m2", px - 0.14, ht - y0 - 1.24, px + 0.14, ht - y0 - 0.06, "dac" + str(j))
-        c.dev(f"tapmos{j}", "ref", "dac" + str(j), "tap" + str(j), "n", 1.50)
-    c.b("ns", xs[1], 16.735, xs[-1] + 0.64, 18.485)
-    c.wire("m1", 1.61, 18.08, xs[-1] + 0.64, 18.08, 0.30)
+    if n <= 12:
+        for j in range(n):
+            sx = xs[j + 1]
+            gx = sx + 0.32
+            dx = sx + 0.64
+            c.diff("n", sx - 0.21, 16.86, dx + 0.21, 18.36)
+            c.co(sx, 17.14)
+            c.v(1, sx, 17.14)
+            c.co(dx, 18.08)
+            c.b("po", gx - 0.075, 16.70, gx + 0.075, 18.78)
+            c.pg(gx, 18.78)
+            px = sx + 0.46
+            c.wire("m1", gx, 18.78, px, 18.78, 0.28)
+            c.v(1, px, 18.78)
+            c.wire("m2", px, 18.78, px, ht - y0 - 0.20)
+            c.port("m2", px - 0.14, ht - y0 - 1.24, px + 0.14, ht - y0 - 0.06, "dac" + str(j))
+            c.dev(f"tapmos{j}", "ref", "dac" + str(j), "tap" + str(j), "n", 1.50)
+        c.b("ns", xs[1], 16.735, xs[-1] + 0.64, 18.485)
+        c.wire("m1", 1.61, 18.08, xs[-1] + 0.64, 18.08, 0.30)
+    else:
+        # Two switches share a common drain, preserving all independent thresholds.
+        for j in range(0, n, 2):
+            sx, other = xs[j + 1 : j + 3]
+            dx = (sx + other) * 0.5
+            c.diff("n", sx - 0.21, 16.86, other + 0.21, 18.36)
+            c.co(dx, 18.08)
+            c.b("npc", sx + 0.31, 18.59, other - 0.31, 18.97)
+            for k, source in enumerate((sx, other)):
+                tag = j + k
+                gx = (source + dx) * 0.5
+                c.co(source, 17.14)
+                c.v(1, source, 17.14)
+                c.b("po", gx - 0.075, 16.70, gx + 0.075, 18.78)
+                c.pg(gx, 18.78)
+                px = 0.23 + 0.46 * round((gx - 0.23) / 0.46)
+                c.v(1, gx, 18.78)
+                c.wire("m2", gx, 18.78, gx, 19.25, 0.22)
+                if abs(gx - px) > 1e-5:
+                    c.wire("m2", gx, 19.25, px, 19.25, 0.22)
+                c.wire("m2", px, 19.25, px, ht - y0 - 0.20)
+                c.port("m2", px - 0.14, ht - y0 - 1.24, px + 0.14, ht - y0 - 0.06, "dac" + str(tag))
+                c.dev("tapmos" + str(tag), "ref", "dac" + str(tag), "tap" + str(tag), "n", 1.50)
+        c.b("ns", xs[1], 16.735, xs[-1], 18.485)
+        c.wire("m1", 1.61, 18.08, xs[-1] - 0.62, 18.08, 0.30)
     v12(c, 1.61, 18.08, 16.32)
     c.wire("m3", 1.61, 16.32, 8.97, 16.32, 0.38)
     c.v(2, 8.97, 16.32)
@@ -257,5 +298,5 @@ def integrate(c, d, y0, y2, ht):
     for k in ["vrd"]:
         c.ports.pop(k, None)
     left(c, y0)
-    reg(c, y0, inset=SHORT_RAILS and d > 4)
+    reg(c, y0, inset=SHORT_RAILS and d > 4, dense=d > 6)
     ladder(c, d, y0, ht)

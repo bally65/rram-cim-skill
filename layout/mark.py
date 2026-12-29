@@ -99,6 +99,10 @@ def mark(p):
             assert (ins.sized(60) & via).is_empty()
         # The met1-to-met2 via is intended below the private electrode.
     layout.write(str(p / "research_TiOx.gds"))
+    if meta.get("single"):
+        from single import mapping
+
+        rows = mapping(rows, meta["d"])
     with (p / "electrodes.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=rows[0])
         w.writeheader()

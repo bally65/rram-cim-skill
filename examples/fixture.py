@@ -8,15 +8,20 @@ from pathlib import Path
 
 def cell_index(d, symbol, table, bit):
     """Map an embedding bit into the packed row, column group and lane."""
+    if d == 8:
+        return (8 * table + symbol // 4, symbol % 4, bit)
+    if d == 7 and bit == 6:
+        return (12 + table, symbol // 8, symbol % 8)
     if d == 4 or bit < 4:
         return (4 * table + symbol // 8, (symbol // 2) % 4, bit + 4 * (symbol % 2))
-    offset = symbol * (d - 4) + bit - 4
-    return (8 + table * (d - 4) + offset // 32, offset // 8 % 4, offset % 8)
+    extra = min(d - 4, 2)
+    offset = symbol * extra + bit - 4
+    return (8 + table * extra + offset // 32, offset // 8 % 4, offset % 8)
 
 
 def create(d=4, seed=123):
-    if d not in (4, 5, 6):
-        raise ValueError("The reference pin mappings support d = 4, 5 or 6")
+    if d not in (4, 5, 6, 7, 8):
+        raise ValueError("The reference pin mappings support d = 4 through 8")
     rng = random.Random(seed)
     u, z, p, q = [[rng.randrange(1 << d) for _ in range(32)] for _ in range(4)]
     image = bytearray(16 * d)
@@ -56,7 +61,7 @@ def export(root, d, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--d", type=int, choices=(4, 5, 6), default=4)
+    parser.add_argument("--d", type=int, choices=(4, 5, 6, 7, 8), default=4)
     parser.add_argument("--seed", type=int, default=123)
     parser.add_argument("--out", type=Path, default=Path("build/fixture"))
     a = parser.parse_args()

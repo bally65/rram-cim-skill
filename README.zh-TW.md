@@ -39,6 +39,16 @@ make spice
 
 若要進一步整合，請參閱 [接腳協定](docs/INTERFACE.md) 和 [實體設計說明](docs/PHYSICAL.md)。製程套件需要自行取得，上游規則、標準元件和工具有各自的授權條件。
 
+## 減少輸入表所需的元件
+
+[單端輸入表版本](docs/SINGLE_ENDED.md) 把一對元件分開，用來保存兩個不同的輸入位元。輸出矩陣仍用互補對。768 個參數需要 384 個輸入元件、64 個參考元件與 768 個矩陣元件，共 1,216 個。共用參考列造成額外的初始化與可靠度需求。
+
+```sh
+python3 examples/rtl_demo.py --single-ended
+python3 layout/generate.py --single-ended --d 6 --out build/input6
+python3 skills/rram-cim/scripts/cim_audit.py map build/input6/electrodes.csv
+```
+
 ## 從版圖驗到權重改寫
 
 建議從四維特徵的 [判斷樹版本](docs/PHYSICAL.md#integrated-profiles-with-explicit-word-drivers) 開始。它把比較順序寫進控制器。更換權重時仍會找出最高分，平手時取編號最小者。公開合成範例對全部 1,024 種輸入共用 17,094 個時脈，原始控制器為 22,424 個。不同模型的速度會改變。

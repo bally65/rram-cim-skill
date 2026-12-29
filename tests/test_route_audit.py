@@ -53,3 +53,43 @@ worst slack min 0.735
         rows[0]["plate"], rows[1]["plate"] = rows[1]["plate"], rows[0]["plate"]
         with self.assertRaises(ValueError):
             check_map(rows, 4)
+
+
+class SingleTests(unittest.TestCase):
+    def test_complete_map(self):
+        from cim_audit import sizing
+
+        for d in (6, 7, 8):
+            n = 64 * (3 * d + 1)
+            q = sizing(32, d, n, single=True)
+            self.assertEqual(q["reference_devices"], 64)
+            self.assertEqual(q["devices_in_image"], n)
+            self.assertEqual(q["unallocated_or_shortfall"], 0)
+            self.assertFalse(sizing(32, d, n - 1, single=True)["raw_storage_fits"])
+            r = []
+            for i in range(3 * d + 1):
+                for j in range(32):
+                    for pol in (0, 1):
+                        a = 2 * i + pol if i < d else 4 * d if i == d else i + d - 1
+                        role = "input" if i < d else "reference" if i == d else "projection"
+                        r.append(
+                            dict(
+                                address=a * 4 + j % 4,
+                                physical_group=i * 4 + j % 4,
+                                bit=j // 4,
+                                row=i,
+                                column=j,
+                                side=pol,
+                                role=role,
+                                element=f"am_r{i}_{j}_{pol}",
+                                plate=f"am_sl{2 * i + pol}",
+                                x_um=2 * j + pol,
+                                y_um=i,
+                            )
+                        )
+            self.assertEqual(check_map(r, d)["addressed_bits"], 128 * d)
+            with self.assertRaises(ValueError):
+                check_map(r[:-1], d)
+            r[0]["role"] = "reference"
+            with self.assertRaises(ValueError):
+                check_map(r, d)

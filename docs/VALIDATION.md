@@ -36,3 +36,17 @@ A separate integrated four-feature tree run yielded 3,504 mapped nets and 6,901 
 The public base-controller electrical example with seed 123, typical models, 1.8 V, 25 °C and 20 ns per clock returned symbol 15 for pair 1. The 23-clock prediction consumed about 824 pJ in the simulation. This number describes that synthetic operation only.
 
 The five-feature tree version passed the configured routed geometry checks after a VSS connection was moved onto metal 1. The original upper-metal rail could touch a signal via in the mirrored arrangement even when geometric spacing checks were clean. The updated version matched 4,023 nets and 7,944 normalized circuit elements. Rebuilding the macro and merging the same routed digital placement reproduced the extracted circuit byte for byte. The five tested digital timing corners showed positive slack at 32 ns and no flagged slew or load violations. These checks do not verify material switching.
+
+## Independent input cells
+
+The three single-ended input variants passed logic tests using seed 123. Each checked 1,024 distinct contexts and a separate 256-symbol stream. The regression also swept all 256 byte values at one address while verifying the companion byte.
+
+| Features | Explicit writes including accessible references | Readbacks | Prediction clocks for 1,024 input pairs |
+| ---: | ---: | ---: | ---: |
+| 6 | 741 | 1,286 | 24,452 |
+| 7 | 817 | 1,409 | 28,498 |
+| 8 | 897 | 1,537 | 20,518 |
+
+The 6-feature single-ended layout passed both routed and independent geometry checks. The connectivity comparison matched 4,097 nets and 8,096 normalized circuit elements. All five tested digital timing corners had positive setup and hold slack at 32 ns under the assumed macro timing. Regenerating the macro and merging the same routed digital design reproduced the extracted network.
+
+The seven- and eight-feature layouts passed standalone macro checks. Those checks establish the drawn array geometry and its extracted CMOS selector connections. Treat full-tile closure and pin-level rewriting as separate experiments.

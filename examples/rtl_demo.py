@@ -10,13 +10,17 @@ from fixture import export
 from queries import evaluate
 
 
-def execute(d, seed, compact=False, tree=False):
+def execute(d, seed, compact=False, tree=False, single=False):
+    if single:
+        tree = True
     base = Path(__file__).resolve().parents[1]
     rtl = base / "rtl"
     root = base / "build" / (("tree" if tree else "small" if compact else "d") + str(d))
+    if single:
+        root = base / "build" / f"se{d}"
     image, labels = export(root, d, seed)
     tb = (
-        (rtl / "tb.sv")
+        (rtl / ("single_tb.sv" if single else "tb.sv"))
         .read_text()
         .replace("ROW_COUNT", str(4 * d))
         .replace("IMAGE_FILE", "image.hex")
@@ -24,7 +28,7 @@ def execute(d, seed, compact=False, tree=False):
     )
     (root / "tb.sv").write_text(tb)
     (root / "ideal.sv").write_text(
-        (rtl / "ideal.sv")
+        (rtl / ("ideal_single.sv" if single else "ideal.sv"))
         .read_text()
         .replace("DEMO_D", str(d))
         .replace(
@@ -42,15 +46,21 @@ def execute(d, seed, compact=False, tree=False):
             "tb",
             "-o",
             "demo.vvp",
-            str(
-                rtl
-                / (
-                    "tree_controller.sv"
-                    if tree
-                    else "compact_controller.sv"
-                    if compact
-                    else "controller.sv"
-                )
+            *(
+                [str(rtl / f"single{d}.sv")]
+                if single
+                else [
+                    str(
+                        rtl
+                        / (
+                            "tree_controller.sv"
+                            if tree
+                            else "compact_controller.sv"
+                            if compact
+                            else "controller.sv"
+                        )
+                    )
+                ]
             ),
             "ideal.sv",
             "tb.sv",
@@ -76,11 +86,16 @@ def execute(d, seed, compact=False, tree=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--d", type=int, nargs="+", choices=[4, 5, 6], default=[4, 5, 6])
+    parser.add_argument("--d", type=int, nargs="+", choices=[4, 5, 6, 7, 8])
     parser.add_argument("--seed", type=int, default=123)
     style = parser.add_mutually_exclusive_group()
     style.add_argument("--compact", action="store_true")
     style.add_argument("--tree", action="store_true")
+    style.add_argument("--single-ended", action="store_true")
     a = parser.parse_args()
+    if a.d is None:
+        a.d = [6, 7, 8] if a.single_ended else [4, 5, 6]
+    if any(i not in ((6, 7, 8) if a.single_ended else (4, 5, 6)) for i in a.d):
+        parser.error("No RTL profile for that width")
     for width in a.d:
-        execute(width, a.seed, a.compact, a.tree)
+        execute(width, a.seed, a.compact, a.tree, a.single_ended)

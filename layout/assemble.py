@@ -12,8 +12,8 @@ def structure(d):
     return 2 * (4 if d <= 4 else 8) + 2 * d
 
 
-def prepare(d, tag=True, name=None, reg=False, packed=False, short=False):
-    nr = 4 * d if packed else structure(d)
+def prepare(d, tag=True, name=None, reg=False, packed=False, short=False, single=False):
+    nr = 3 * d + 1 if single else 4 * d if packed else structure(d)
     c = G(name or "mx" + str(d))
     y0 = 3.74 if short else 4.42
     w, h = make(c, nr, y=y0, tag=tag)
@@ -36,7 +36,13 @@ def prepare(d, tag=True, name=None, reg=False, packed=False, short=False):
             x = WLW + j * PITCH + dx
             c.b("m2", x - 0.14, y2 + HIO - 0.58, x + 0.14, ht - 0.10)
             c.ports[n + str(j)]["shapes"] = [
-                ["m2", round(x - 0.14, 4), round(ht - 1.46, 4), round(x + 0.14, 4), round(ht - 0.10, 4)]
+                [
+                    "m2",
+                    round(x - 0.14, 4),
+                    round(ht - 1.46, 4),
+                    round(x + 0.14, 4),
+                    round(ht - 0.10, 4),
+                ]
             ]
     if reg:
         from bias import integrate

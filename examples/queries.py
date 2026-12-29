@@ -30,6 +30,40 @@ TREES = {
         11: (0, 12),
         12: (0, 0),
     },
+    7: {
+        11: (7, 12),
+        7: (3, 10),
+        3: (1, 5),
+        1: (0, 2),
+        2: (0, 0),
+        5: (4, 6),
+        4: (0, 0),
+        6: (0, 0),
+        10: (9, 0),
+        9: (8, 0),
+        8: (0, 0),
+        12: (0, 13),
+        13: (0, 14),
+        14: (0, 0),
+    },
+    8: {
+        12: (8, 13),
+        8: (4, 11),
+        4: (2, 6),
+        2: (1, 3),
+        1: (0, 0),
+        3: (0, 0),
+        6: (5, 7),
+        5: (0, 0),
+        7: (0, 0),
+        11: (10, 0),
+        10: (9, 0),
+        9: (0, 0),
+        13: (0, 14),
+        14: (0, 15),
+        15: (0, 16),
+        16: (0, 0),
+    },
 }
 
 
@@ -41,7 +75,7 @@ def tree_schedule(scores, d):
     """Scan groups in order. A failed comparison must examine every group."""
     if d not in TREES or len(scores) != 32 or any(x < 0 or x > 2 * d for x in scores):
         raise ValueError("Invalid integral scores or width")
-    cursor = {4: 7, 5: 8, 6: 9}[d]
+    cursor = {4: 7, 5: 8, 6: 9, 7: 11, 8: 12}[d]
     probes = []
     winner = 0
     for _ in range(5):
@@ -62,7 +96,7 @@ def tree_schedule(scores, d):
 
 
 def evaluate(image, d, pair, tree=False):
-    if d not in (4, 5, 6) or len(image) != 16 * d or not 0 <= pair < 1024:
+    if d not in (4, 5, 6, 7, 8) or len(image) != 16 * d or not 0 <= pair < 1024:
         raise ValueError("Invalid packed image or input pair")
     feature = []
     embedding_reads = []
@@ -134,3 +168,26 @@ def demonstration(image, d):
                     changed=changed[address],
                 )
     raise ValueError("No single projection-bit output change found")
+
+
+def embedding_change(image, d):
+    """Find an input-table edit, along with the logical byte sharing its selectors."""
+    for pair in range(1024):
+        before = evaluate(image, d, pair, tree=True)
+        for address in before["reads"]:
+            for bit in range(8):
+                changed = bytearray(image)
+                changed[address] ^= 1 << bit
+                after = evaluate(changed, d, pair, tree=True)
+                if before["prediction"] != after["prediction"]:
+                    return dict(
+                        pair=pair,
+                        address=address,
+                        neighbour=address ^ 4,
+                        bit=bit,
+                        before=before["prediction"],
+                        after=after["prediction"],
+                        original=image[address],
+                        changed=changed[address],
+                    )
+    raise ValueError("No single input-bit output change found")

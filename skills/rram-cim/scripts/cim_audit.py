@@ -19,14 +19,21 @@ def finite(x, name="number"):
     return value
 
 
-def sizing(symbols, features, cells, replicas=2, bits=1):
+def sizing(symbols, features, cells, replicas=2, bits=1, single=False):
     sizes = (symbols, features, cells, replicas, bits)
     require(all(isinstance(n, int) and n > 0 for n in sizes), "Sizes must be positive integers")
     params = 4 * symbols * features
-    used = params * bits * replicas
+    if single:
+        require(
+            symbols == 32 and features in (6, 7, 8) and replicas == 2 and bits == 1,
+            "Use the 32-symbol, 6/7/8-feature, single-bit reference format",
+        )
+    used = 3 * params // 2 + 64 if single else params * bits * replicas
     return dict(
         application_weights=params,
         matrix_weights=params // 2,
+        input_table_devices=params // 2 if single else used // 2,
+        reference_devices=64 if single else 0,
         stored_image_bytes=(params * bits + 7) // 8,
         devices_in_image=used,
         device_budget=cells,
@@ -139,7 +146,56 @@ def transitions(samples, margin=0.1, disturb=0.02, expected_cells=None):
     )
 
 
+def mixed_map(rows):
+    """Recompute the single-ended address mapping without trusting the generator."""
+    d, rem = divmod(len(rows) - 64, 192)
+    require(rem == 0 and d in (6, 7, 8), "Incorrect total number of array devices")
+    seen = set()
+    contacts = set()
+    names = set()
+    for t in rows:
+        r, c, b = (int(t[k]) for k in ("row", "column", "side"))
+        require(0 <= r < 3 * d + 1 and 0 <= c < 32 and b in (0, 1), "Invalid device index")
+        require((r, c, b) not in seen, "Duplicate physical location")
+        seen.add((r, c, b))
+        if r < d:
+            expected, row = "input", 2 * r + b
+        elif r == d:
+            expected, row = "reference", 4 * d
+        else:
+            expected, row = "projection", r + d - 1
+        require(
+            t["role"] == expected
+            and int(t["address"]) == row * 4 + c % 4
+            and int(t["bit"]) == c // 4,
+            "Inconsistent application address",
+        )
+        require(int(t["physical_group"]) == 4 * r + c % 4, "Incorrect group")
+        if "plate" in t:
+            require(t["plate"] == f"am_sl{2 * r + b}", "Incorrect source plate")
+        element = t["element"]
+        require(
+            element.removeprefix("am_") == f"r{r}_{c}_{b}" and element not in names,
+            "Invalid electrode name",
+        )
+        names.add(element)
+        xy = finite(t["x_um"]), finite(t["y_um"])
+        require(xy not in contacts, "Duplicate contact")
+        contacts.add(xy)
+    return dict(
+        addressed_bits=128 * d,
+        devices=len(seen),
+        contacts=len(contacts),
+        reference_devices=64,
+        input_devices=64 * d,
+        projection_devices=128 * d,
+    )
+
+
 def mapping(rows):
+    rows = list(rows)
+    if any("role" in row for row in rows):
+        return mixed_map(rows)
     identities, contacts, bits = set(), set(), {}
     for row in rows:
         bit = int(row["address"]), int(row["bit"])
@@ -178,12 +234,21 @@ def read_csv(path):
 
 
 def main():
-    cli = argparse.ArgumentParser(description=__doc__, epilog="Use COMMAND --help for input columns.")
+    cli = argparse.ArgumentParser(
+        description=__doc__, epilog="Use COMMAND --help for input columns."
+    )
     sub = cli.add_subparsers(dest="mode", required=True)
     sub.add_parser("demo", help="Run a synthetic energy and rewrite sanity check")
-    p = sub.add_parser("capacity", help="4-table model sizing, before peripheral and routing checks")
+    p = sub.add_parser(
+        "capacity", help="4-table model sizing, before peripheral and routing checks"
+    )
     for key in ("symbols", "features", "cells"):
         p.add_argument("--" + key, type=int, required=True)
+    p.add_argument(
+        "--single-ended",
+        action="store_true",
+        help="One input device per bit, two per projection weight plus 64 reference devices",
+    )
     p.add_argument("--replicas", type=int, default=2)
     p.add_argument("--bits", type=int, default=1)
     p = sub.add_parser("energy", description="CSV columns: t_ns,v_V,i_mA. One supply per file.")
@@ -212,7 +277,9 @@ def main():
         if arg.mode == "demo":
             out = demo()
         elif arg.mode == "capacity":
-            out = sizing(arg.symbols, arg.features, arg.cells, arg.replicas, arg.bits)
+            out = sizing(
+                arg.symbols, arg.features, arg.cells, arg.replicas, arg.bits, arg.single_ended
+            )
         elif arg.mode == "energy":
             out = energy(read_csv(arg.csv), arg.from_ns, arg.to_ns, arg.current_sign)
         elif arg.mode == "map":

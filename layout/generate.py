@@ -12,6 +12,7 @@ import gdstk as gd
 import numpy as np
 
 import azlayout
+from single import mapping, connect, refine
 from channels import protect, open_rows
 import bias
 from assemble import prepare, check
@@ -19,15 +20,28 @@ from wrapper import generate, lefinfo, mk_lib, wrapper
 
 
 def make(
-    d, out, template=None, tech=None, gain=0.25, shift=-0.02, short=True, tree=False, guarded=False
+    d,
+    out,
+    template=None,
+    tech=None,
+    gain=0.25,
+    shift=-0.02,
+    short=True,
+    tree=False,
+    guarded=False,
+    single=False,
 ):
-    if d not in (4, 5, 6):
+    if single and (d not in (6, 7, 8) or guarded or tree or not short):
+        raise ValueError("Single-ended input tables require d=6,7,8 and the default height")
+    if not single and d not in (4, 5, 6):
         raise ValueError("d must be 4, 5 or 6")
     if guarded and (d != 4 or tree or not template):
         raise ValueError("Use --guarded with --d 4 and --tt-def")
     if tree and (not template or not short):
         raise ValueError("Use --tree with --tt-def and the default macro height")
     name = "ram4" if d == 4 else ("slim" if short else "pack") + str(d)
+    if single:
+        name = "slimF6" if d == 6 else "slimD" + str(d)
     original = Path.cwd()
     out = out.resolve()
     if out.exists() and any(out.iterdir()):
@@ -48,8 +62,9 @@ def make(
         Path("stage").mkdir()
         azlayout.GAIN_L = gain
         bias.SHIFT = shift
-        bias.SHORT_RAILS = tree or guarded
-        cell = prepare(d, name=name, reg=True, packed=d > 4, short=short and d > 4)
+        bias.SHORT_RAILS = tree or guarded or single
+        azlayout.MOVE_CONTACT = single and d == 8
+        cell = prepare(d, name=name, reg=True, packed=d > 4, short=short and d > 4, single=single)
         info = json.loads(Path(f"cells/{name}.json").read_text())
         if template:
             text = template.read_text()
@@ -68,7 +83,16 @@ def make(
                 raise ValueError("Expected the compatible 39-row, 338-site tile template")
             shutil.copy2(template, "tile.def")
             x = {4: 28.52, 5: 27.60, 6: 27.60}[d] if tree else 32.2
+            if single:
+                x = {6: 30.36, 7: 27.60, 8: 14.72}[d]
             generate(d, "shell", x=x, pad=4, name=name)
+            if single:
+                stage = Path("stage/shell")
+                connect(stage, d)
+                protect(stage, "partial", 1, d != 6)
+                if d == 8:
+                    refine(stage)
+                (stage / "profile").write_text(f"single{d}\n")
             if guarded:
                 stage = Path("stage/shell")
                 protect(stage, "full", 1, False)
@@ -87,7 +111,8 @@ def make(
                         json.loads(plan.read_text()),
                         gain_l=gain,
                         dac_shift=shift,
-                        policy="tree" if tree else "binary",
+                        policy="tree" if tree or single else "binary",
+                        single=single,
                     ),
                     indent=2,
                 )
@@ -98,6 +123,8 @@ def make(
             lefinfo(name, info, stage)
             mk_lib(name, info, stage)
             wrapper(name, info, d, stage)
+            if single:
+                connect(stage, d)
         records = []
         for p in info["contacts"]:
             records.append(
@@ -112,7 +139,9 @@ def make(
                     y_um=p["y"],
                 )
             )
-        if len(records) != 256 * d:
+        if single:
+            records = mapping(records, d)
+        if len(records) != ((3 * d + 1) * 64 if single else 256 * d):
             raise ValueError("Missing electrode geometry")
         with open("electrodes.csv", "w", encoding="utf8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=records[0])
@@ -141,7 +170,13 @@ def make(
             width_um=round(info["w"], 4),
             height_um=round(info["h"], 4),
             transistors=len(info["devices"]),
-            shell_profile="tree" if tree else "guarded" if guarded else "base",
+            shell_profile="single"
+            if single
+            else "tree"
+            if tree
+            else "guarded"
+            if guarded
+            else "base",
             gain_L_um=gain,
             dac_fraction_shift=shift,
             cmos_checks="passed" if tech else "not run",
@@ -158,8 +193,13 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Use Python with assertions enabled")
     a = argparse.ArgumentParser(description=__doc__)
+    a.add_argument(
+        "--single-ended",
+        action="store_true",
+        help="Independent input cells, one reference row, paired projections",
+    )
     a.add_argument("--out", type=Path, required=True)
-    a.add_argument("--d", type=int, default=4, choices=(4, 5, 6))
+    a.add_argument("--d", type=int, default=4, choices=(4, 5, 6, 7, 8))
     a.add_argument(
         "--tree",
         action="store_true",
@@ -203,6 +243,7 @@ if __name__ == "__main__":
                 not arg.tall,
                 arg.tree,
                 arg.guarded,
+                arg.single_ended,
             ),
             indent=2,
         )

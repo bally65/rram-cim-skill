@@ -21,6 +21,8 @@ Use the caller's real model, pin contract, process and baseline when supplied. K
 
 From this skill's directory, run `python3 scripts/cim_audit.py demo` for an offline sanity check. Use `python3 scripts/cim_audit.py --help` for the CSV contracts, then `python3 scripts/pulse_pair.py` to demonstrate a stateful rewrite and a deliberately failed write. They need only Python 3.10+. The examples use synthetic inputs.
 
+If input tables and projection rows use different cell encodings, read the [architecture alternatives](references/architecture.md). Count reference devices separately. Verify a changed input weight and a changed projection weight in two independent tests, including readback of any logically adjacent cells sharing hardware.
+
 For generated physical examples run `python3 scripts/route_audit.py PATH/TO/stage/shell`. It checks the saved evidence for address gaps, geometry errors, routing issues and post-extraction timing limits. It returns a nonzero exit code when listed checks fail. A clean audit still requires the actual waveform experiment.
 
 The [companion hardware](https://github.com/bally65/rram-cim-skill) supplies a matching controller, an ideal device testbench and physical generators. Read its installation notes only for hardware work. Verify any alternative design's byte ordering and voltage conventions before reusing the helpers.

@@ -25,11 +25,18 @@ case "$config" in
       compact) sed 's/^module rwctrl_compact /module rwctrl /' "$ROOT/rtl/compact_controller.sv" >"$ctrl" ;;
       *) echo "Use --tree or --guarded when generating the shell" >&2; exit 2 ;;
     esac ;;
-  guarded4|tree4|tree5|tree6)
+  guarded4|tree4|tree5|tree6|single6|single7|single8)
     mkdir -p rtl
     cp "$ROOT/flow/cadence.sdc" cadence.sdc
     flow=tree.tcl
     case "$config" in
+      single6|single7|single8)
+        case "$config" in
+          single6) density=.73; export GUARD=25; ctrl=rtl/fold.sv ;;
+          single7) density=.81; export GUARD=10; ctrl=rtl/high7.sv ;;
+          single8) density=.90; export GUARD=10; ctrl=rtl/high8.sv ;;
+        esac
+        sed "s/^module rwctrl_${config} /module rwctrl /" "$ROOT/rtl/$config.sv" >"$ctrl" ;;
       guarded4)
         density=.68
         export GUARD=20 EDGE_CLEARANCE=1

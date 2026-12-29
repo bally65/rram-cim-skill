@@ -4,7 +4,7 @@ set -eu
 : "${MAGIC_TECH:?Set MAGIC_TECH to the full path of your sky130A.tech file}"
 test -r "$MAGIC_TECH"
 case "$1" in
-  ram4|slim5|slim6|pack5|pack6) name=$1 ;;
+  ram4|slim5|slim6|pack5|pack6|slimF6|slimD7|slimD8) name=$1 ;;
   *) echo "Unknown macro name" >&2; exit 2 ;;
 esac
 cd cells

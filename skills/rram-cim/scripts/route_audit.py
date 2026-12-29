@@ -47,6 +47,13 @@ def read_drc(report):
 
 def check_map(records, d):
     summary = mapping(records)
+    require(summary["addressed_bits"] == 128 * d, "Wrong number of application bits")
+    if summary.get("reference_devices"):
+        require(
+            all(t["element"].startswith("am_") and "plate" in t for t in records),
+            "Missing physical electrode labels",
+        )
+        return summary
     expected = {(a, b, s) for a in range(16 * d) for b in range(8) for s in (0, 1)}
     got = {(int(row["address"]), int(row["bit"]), int(row["side"])) for row in records}
     require(
@@ -87,9 +94,17 @@ def audit(shell):
         require(name == "violations.rpt" or p.stat().st_size > 0, f"Empty {name}")
         evidence[name] = hashlib.sha256(p.read_bytes()).hexdigest()
     d = json.loads((shell / "plan.json").read_text())["d"]
-    require(type(d) == int and d in (4, 5, 6), "Unsupported width")
+    require(type(d) == int and d in (4, 5, 6, 7, 8), "Unsupported width")
     with (shell / "electrodes.csv").open(encoding="utf-8-sig", newline="") as f:
         summary = check_map(list(csv.DictReader(f)), d)
+    require(
+        bool(
+            json.loads((shell / "plan.json").read_text()).get("single")
+            or json.loads((shell / "plan.json").read_text()).get("folded")
+        )
+        == bool(summary.get("reference_devices")),
+        "Configuration and map disagree",
+    )
     netmap = json.loads((shell / "netmap.json").read_text())
     require(
         isinstance(netmap, dict)

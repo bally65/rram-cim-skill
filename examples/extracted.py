@@ -17,10 +17,12 @@ from pathlib import Path
 
 import numpy as np
 from fixture import create
-from queries import demonstration, evaluate
+from queries import demonstration, embedding_change, evaluate
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "layout"))
+sys.path.insert(0, str(ROOT / "skills" / "rram-cim" / "scripts"))
+from cim_audit import mapping
 from model import PVT, Spec, en, head, oxide, runspice, stepwave
 from network import netlist
 
@@ -152,6 +154,10 @@ class Schedule:
 
 
 def state_for(image, terminal):
+    if terminal.get("role") == "reference":
+        return int(terminal["side"] == "0")
+    if terminal.get("role") == "input":
+        return (image[int(terminal["address"])] >> int(terminal["bit"])) & 1
     return int(
         ((image[int(terminal["address"])] >> int(terminal["bit"])) & 1) == int(terminal["side"])
     )
@@ -161,10 +167,15 @@ def circuit(work, image, spec, dynamic):
     data = (work / "flat" / "all.pex").read_text().splitlines()
     with (work / "electrodes.csv").open(newline="") as f:
         terminals = list(csv.DictReader(f))
-    ids = {(int(row["address"]), int(row["bit"]), int(row["side"])) for row in terminals}
-    expected = {(i, j, b) for i in range(len(image)) for j in range(8) for b in (0, 1)}
-    if len(terminals) != len(expected) or ids != expected:
+    single = json.loads((work / "plan.json").read_text()).get("single", False)
+    audit = mapping(terminals)
+    if audit["addressed_bits"] != len(image) * 8 or bool(audit.get("reference_devices")) != single:
         raise ValueError("Invalid electrode map")
+    if not single:
+        ids = {(int(row["address"]), int(row["bit"]), int(row["side"])) for row in terminals}
+        expected = {(i, j, b) for i in range(len(image)) for j in range(8) for b in (0, 1)}
+        if ids != expected:
+            raise ValueError("Invalid image addresses")
     lines = [netlist(data, node, "device")]
     transistors = {}
     for line in data:
@@ -182,7 +193,7 @@ def circuit(work, image, spec, dynamic):
             pin != f"am_r{r}_{c}_{b}"
             or pin in names
             or t["plate"] != f"am_sl{2 * r + b}"
-            or int(t["address"]) != 4 * r + c % 4
+            or int(t["physical_group" if single else "address"]) != 4 * r + c % 4
             or int(t["bit"]) != c // 4
         ):
             raise ValueError(f"Invalid terminal at {pin}")
@@ -235,13 +246,14 @@ def analyse(plan, spec, wave, terminals, initial):
                 peak_target = max(peak_target, mismatch)
             else:
                 peak_untouched = max(peak_untouched, float(np.max(abs(x - ref))))
+        selected = sum(int(t["address"]) == addr for t in terminals)
         writes.append(
             dict(
                 at_ns=when,
                 address=addr,
                 wrong_states=wrong,
-                selected=16,
-                other=len(terminals) - 16,
+                selected=selected,
+                other=len(terminals) - selected,
                 max_target_error=peak_target,
                 max_other_shift_over_transient=peak_untouched,
                 ok=wrong == 0 and peak_target <= 0.1 and peak_untouched <= 0.02,
@@ -291,18 +303,40 @@ def main(args):
     if not Path("pdk/models_" + PVT[spec.corner][0] + ".sp").is_file():
         raise FileNotFoundError("Supply the local model include documented in docs/TRANSIENT.md")
     image, gold = create(d, args.seed)
-    demo = demonstration(image, d)
+    shared = args.mode == "shared"
+    if shared and not json.loads((work / "plan.json").read_text()).get("single"):
+        raise ValueError("Shared-input test requires a single-ended build")
+    demo = embedding_change(image, d) if shared else demonstration(image, d)
     if gold[demo["pair"]] != demo["before"]:
         raise ValueError("Inconsistent synthetic example")
     tree = json.loads((work / "plan.json").read_text()).get("policy") == "tree"
     plan = Schedule(d, image, args.period_ns, tree=tree)
-    live = args.mode == "live"
+    live = args.mode in ("live", "shared")
     if live:
         plan.configure()
     plan.infer(demo["pair"])
     if live:
         for val in (demo["changed"], demo["original"]):
             plan.program(demo["address"], val, args.pulse_ns)
+            if shared:
+                peer = demo["neighbour"]
+                start = plan.time
+                plan.cycle(32, peer)
+                plan.cycle()
+                plan.sample("am_q", image[peer])
+                plan.cycle()
+                plan.sample("uo_out_", image[peer])
+                plan.actions.append(
+                    dict(
+                        op="peer",
+                        start_ns=start,
+                        stop_ns=plan.time,
+                        address=peer,
+                        cycles=3,
+                        value=image[peer],
+                    )
+                )
+                plan.cycle()
             plan.infer(demo["pair"])
     body, terminals = circuit(work, image, spec, live)
     names = ["clk"] + [p + str(i) for p in ("am_q", "uo_out_") for i in range(8)]
@@ -341,7 +375,7 @@ def main(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("build", type=Path)
-    p.add_argument("--mode", choices=("infer", "live"), default="infer")
+    p.add_argument("--mode", choices=("infer", "live", "shared"), default="infer")
     p.add_argument("--seed", type=int, default=123)
     p.add_argument("--corner", choices=list(PVT), default="tt")
     p.add_argument("--period-ns", type=float, default=32.0)

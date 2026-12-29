@@ -27,3 +27,9 @@ The model may be programmed in row-major order while the projection is stored by
 - [Kim et al., 2021](https://doi.org/10.1038/s41467-021-25455-0) report a passive Al₂O₃/TiO₂₋ₓ array. Its pulse distributions and read nonlinearity are useful references. They do not characterize the CMOS selectors in this example.
 - [VTEAM](https://doi.org/10.1109/TCSII.2015.2433536) is a voltage-threshold modeling framework. Label the chosen state law and any independently chosen time constants.
 - [SkyWater ReRAM process notes](https://foss-eda-tools.googlesource.com/skywater-pdk/libs/sky130_fd_pr_reram/%2B/8e129b20f1c8b3e5d01b133ec132da560c05dc7e/docs/background.rst) describe a hafnium oxide implementation. Check the actual stack and supported layers before drawing fabrication conclusions.
+
+## Independent input cells with a shared reference
+
+When the input tables only need digital reads, evaluate a single-ended configuration. Each leg of an input pair represents an independent bit. Use an explicit reference path. Keep paired projection weights for the bipolar comparison phase. Account for reference initialization, fan-out and failure modes in addition to the saved cells.
+
+At 32 symbols, D features and one bit per coefficient, this example uses 64D devices for the two input tables, 128D for the paired matrix and 64 devices for one reference row. Count 128D independent parameters. Inspect the companion byte after each change and test both polarities. The provided mixed map uses address bit 2 to select the companion byte. Run `cim_audit.py capacity --symbols 32 --features 6 --cells 1216 --single-ended` to check one example. The [implementation notes](https://github.com/bally65/rram-cim-skill/blob/main/docs/SINGLE_ENDED.md) define its exact address space.
