@@ -62,7 +62,7 @@ def left(c, y0):
 SHORT_RAILS = False
 
 
-def reg(c, y0):
+def reg(c, y0, inset=False):
     c.at(WLW + AW, y0)
     # Ground and power from vertical source-line-driver straps.
     for x, yy in [(0.175, 10.20), (0.635, 9.52)]:
@@ -72,9 +72,9 @@ def reg(c, y0):
         c.b("m2", x - 0.14, -0.40, x + 0.14, 0.215)
         c.v(2, x, 0)
     c.b("m3", 1.59, -0.18, 18.25 if SHORT_RAILS else 18.99, 0.18)
-    c.b("m3", 0.40, 0.68 - 0.17, 18.68, 0.68 + 0.17)
+    c.b("m3", 0.40, 0.68 - 0.17, 17.74 if inset else 18.68, 0.68 + 0.17)
     c.v(2, 0.635, 0.68)
-    c.b("m3", 0.025, 1.36 - 0.17, 18.71, 1.36 + 0.17)
+    c.b("m3", 0.025, 1.36 - 0.17, 16.15 if inset else 18.71, 1.36 + 0.17)
     c.v(2, 0.175, 1.36)
     c.b("m3", -0.25, 10.2 - 0.19, 18.00 if SHORT_RAILS else 19.05, 10.2 + 0.19)
     c.v(2, 0.175, 10.2)
@@ -155,7 +155,12 @@ def reg(c, y0):
     c.v(2, 13.30, 2.04)
     for x, y, yp, k in [(9.28, 0.87, 1.36, "p"), (17.45, 3.92, 0.68, "n"), (18.37, 0.9, 1.36, "p")]:
         c.tie(x, y, k)
-        v12(c, x, y, yp)
+        if inset and x > 18:
+            # Route this tap directly to the local VSS source. A long M3 extension
+            # would sit inside the pin channel opposite digital signal vias.
+            c.wire("m1", 15.78, 0.92, x, 0.92, 0.26)
+        else:
+            v12(c, x, y, yp)
     # Bypass capacitor on the regulated rail. It uses metal 3 and the special cap plate.
     c.b("m3", 1.83, 2.82, 8.10, 6.87)
     c.b("mim", 2.09, 3.10, 7.27, 6.59)
@@ -252,5 +257,5 @@ def integrate(c, d, y0, y2, ht):
     for k in ["vrd"]:
         c.ports.pop(k, None)
     left(c, y0)
-    reg(c, y0)
+    reg(c, y0, inset=SHORT_RAILS and d > 4)
     ladder(c, d, y0, ht)
