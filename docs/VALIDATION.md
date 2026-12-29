@@ -78,3 +78,9 @@ The reference analysis used extracted interconnect with a 32 ns period budget an
 | Fast | 1.95 V | 100 °C | 13.20 ns | 18.8002 ns | 0.1252 ns | 0 |
 
 These values concern the digital timing model. The analog decision margins and programming time depend on additional device assumptions. For the calibrated macro, a fixed-seed conductance perturbation with log standard deviation 0.03 gave 0 errors in 256 decisions. A second run with log standard deviation 0.08 and the same seed gave 2 errors in 256 decisions. A single seed is insufficient to infer a yield.
+
+## Limit of the seven-feature trial
+
+The seven-feature macro and digital functional tests passed. One integrated placement had a clean geometric check but unresolved slow-corner slew and load warnings. A second driver-sizing experiment still had a metal-2 short between two threshold-control nets after the router's final iteration. Neither implementation is counted as a fully qualified operating point. This does not apply to the separately placed balanced eight-feature design.
+
+The working example uses a seven-bit application byte address and at most sixteen active input features per matrix column. This sets a limit of 128 application bytes or 1,024 single-bit coefficients for this interface. It is not a universal physical density bound.
