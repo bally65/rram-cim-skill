@@ -59,6 +59,16 @@ Once the local device include is prepared, the [extracted example](TRANSIENT.md)
 
 ## Eight-feature example
 
+To inspect the D = 8 array without a foundry kit, install the Python requirements and generate the standalone macro in a new directory.
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 layout/generate.py --single-ended --d 8 --out build/single8
+python3 skills/rram-cim/scripts/cim_audit.py map build/single8/electrodes.csv
+```
+
+The map should report 1,024 addressed bits, 512 input devices, 1,024 projection devices and 64 references. Compare `build/single8/cells/slimD8.gds` with `build/single8/cells/slimD8_ox.gds`. Only the second file has the 1,600 research markers on layer 201/0. Both files describe the array macro. Full-tile routing and verification are separate steps.
+
 The balanced implementation is the default for D = 8. It depends on the same template, synthesis configuration and standard cells as the reference build. Review [the physical inputs](PHYSICAL.md) before starting.
 
 ```sh

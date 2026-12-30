@@ -11,6 +11,7 @@ Use the caller's real model, pin contract, process and baseline when supplied. K
 
 ## Work by the evidence needed
 
+- For a fabrication request, use the [supplier checklist and worked example](references/fabrication.md). Verify the switching material, electrode access and minimum billable area. Price test structures, complete dies and alternate process stacks separately.
 - For sizing, count logical bits, physical elements, addressable bytes, padding and independent weights separately. Include selectors, access to both polarities, sense channels, voltage generation, calibration, control, spacing, and routing. Test whole configurations. Treat unsupported material layers or an expired shuttle offer as conditions on any estimate.
 - For write feasibility, use [rewrite and disturbance tests](references/verification.md). Exercise both directions on one live state. Trace the voltage across the memory film under simultaneous writes. Check every unselected element, both members of a pair, verification margins, error handling and subsequent inference. Keep modeled timing and measured device timing distinct.
 - For a layout or area claim, consult [physical closure](references/physical.md). Preserve the functional candidate and every failed configuration. Show which layers are foundry-defined and which are conceptual. Record routed geometry, independent checks and reachability from external pins.

@@ -10,6 +10,12 @@
 
 [八維特徵版本](docs/SINGLE_ENDED.md#eight-feature-example) 在單格版圖中放入 128 B，能表示 1,024 個二值參數。完整電路使用 1,600 個假設電阻元件，已重跑整片繞線、連線比對和指定的數位時序檢查。這是兩字元輸入的預測器。關於材料切換和可製造性，請先看[驗證紀錄](docs/VALIDATION.md#balanced-eight-feature-implementation)。
 
+## 製造評估與公開下載
+
+[研究版下載](https://github.com/bally65/rram-cim-skill/releases/tag/research-2026-12-30) 包含原始碼、可單獨安裝的 Skill 及繁體中文費用試算。下載 [試算工具](docs/fabrication-cost.zh-TW.html) 後，直接用瀏覽器開啟即可調整面積、匯率和預算。
+
+這顆氧化鈦晶片尚無確定製造報價。工具採用 IHP 氧化鉿製程的 2027 公開費率作為改材後的比較基準。請參閱[製造條件與計價方式](skills/rram-cim/references/fabrication.md)及[中英文詢價範本](docs/quote-request.md)，分開詢問材料試片、完整晶片與替代製程。
+
 ## 先跑軟體和 RTL
 
 ```sh

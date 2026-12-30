@@ -1,0 +1,183 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 bally65
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-Hant-TW"><meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TiOₓ 晶片試作｜廠商與費用</title>
+<style>
+:root{color-scheme:light;--ink:#122e3c;--light:#eef5f4;--dark:#0d303a;--accent:#006e6c;--muted:#45616a;--line:#c8d8d9}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f5;color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:.015em}
+main{max-width:1050px;padding:32px 32px 48px;margin:auto}
+.hero{border-radius:18px;background:var(--dark);padding:34px 40px;color:white}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.9rem,4vw,2.85rem);line-height:1.3;letter-spacing:.01em;margin:12px 0 16px}
+h2{font-size:1.5rem;line-height:1.45;margin:30px 0 14px}h3{font-size:1.06rem;margin:0 0 6px}
+.sub,.hint{color:var(--muted);font-size:.915rem}
+.hero p{color:#ddeded;max-width:52em}.tag,.idx{font-weight:700;color:#96e2d2;font-size:.84rem;letter-spacing:.09em}
+.idx{color:var(--accent);margin-right:10px}
+a{color:#006360;text-decoration-color:#74a9a7;text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+.box,article{background:white;border:1px solid var(--line);border-radius:14px;padding:23px;min-width:0}
+article p+p,.box p+p{margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.callout{padding:13px 18px;background:#fff1d9;border-left:4px solid #b46c16;color:#68400c;margin:14px 0;border-radius:0 8px 8px 0}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+label{font-size:.91rem;font-weight:550}input,button{display:block;background:#fff;border:1px solid #839fa4;border-radius:7px;font:inherit;color:inherit;padding:8px 11px}
+input{width:100%;font-size:1rem;margin-top:4px;font-variant-numeric:tabular-nums}
+input:invalid{border-color:#b84724}
+button{font-size:.87rem;background:var(--light);color:#084949;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.costs{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 14px}
+.cost{background:var(--light);padding:16px;border-radius:12px;min-width:0}
+.cost:first-child{background:#d9f1e9}
+.cost strong,.price{display:block}.price{font-weight:720;font-size:clamp(1.25rem,2.7vw,1.7rem);line-height:1.4;overflow-wrap:anywhere}
+.num{line-height:1.7;font-size:.96rem;overflow-wrap:anywhere}
+.math{display:block;color:var(--muted);font-size:.83rem;line-height:1.6;border-top:1px solid var(--line);padding-top:9px;margin-top:10px}
+small{font-size:.85rem}details{margin-top:14px}summary{color:var(--accent);cursor:pointer;font-weight:650}details p{margin:8px 0}
+ul,ol{padding-left:1.35em;margin:8px 0 0}li+li{margin-top:9px}
+footer{margin-top:20px;padding:13px 0 0;border-top:1px solid var(--line);font-size:.87rem;color:var(--muted)}
+#msg{font-weight:650;color:#94370b}
+@media(max-width:840px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.costs{grid-template-columns:1fr}.grid{grid-template-columns:1fr}main{padding:18px}.hero{padding:26px}.box,article{padding:18px}}
+@media(max-width:435px){body{font-size:15px}main{padding:12px}.hero{padding:21px}.fields{gap:9px}.box,article{padding:15px}.price{font-size:1.45rem}h2{font-size:1.25rem}.hint,.sub{font-size:.88rem}}
+@media print{@page{size:A4;margin:13mm}body{background:white;font-size:10.5pt;line-height:1.5}main{padding:0}.hero{background:white;color:var(--ink);padding:0}.hero p,.tag{color:var(--ink)}.cost,article,.box,li{break-inside:avoid}h2{break-after:avoid}button{display:none}.box,article{padding:12px}.grid{grid-template-columns:1fr 1fr}.costs{grid-template-columns:repeat(3,1fr)}.fields{grid-template-columns:repeat(4,1fr)}.price{font-size:1.2rem}h1{font-size:22pt}h2{font-size:16pt;margin:16px 0 8px}a{color:inherit}}
+</style>
+<main>
+<header class="hero">
+<div class="tag">RRAM-CIM　／　台灣試作評估　／　2026.12.30</div>
+<h1>氧化鈦憶阻器晶片<br>做一批原型要多少錢？</h1>
+<p><strong>US$150 無法按查到的公開商業方案交付這顆晶片。</strong>指定氧化鈦、CMOS 控制與陣列電流運算、封裝及功能測試，目前需要專案詢價。下方有公開價可計算的是換用氧化鉿的裸晶批次，兩種材料的成本不能互推。</p>
+</header>
+<h2><span class="idx">01</span>先確認廠商要做的東西</h2>
+<div class="box">
+<p><strong>八維特徵研究版</strong>　原型有 1,024 個可改寫的一位元權重，即 128 B。25 列 × 32 組 × 2 個實體元件，共 1,600 個。其中 512 個用於單端輸入，1,024 個組成 512 對差動投影，另有 64 個參考元件。電路須同時讀多列、加總電流，再由八路感測電路判讀。</p>
+<p>已核對研究 GDS 的 1,600 個標記。現有設計採 SKY130 幾何，假設供電 1.8 V，在金屬 M2 和 M3 間以 201/0 圖層標出預定位置。光是把普通 CMOS 做完再鍍膜，接不到埋在內部的電極。若採後加工，需要重畫最上層接點、開窗和對準結構，再驗證成形、改寫及未選單元的干擾。<a href="https://github.com/bally65/rram-cim-skill/blob/main/docs/PHYSICAL.md">原型版圖說明</a></p>
+<p class="sub">韓國團隊已用 180 nm CMOS 和上層 TiOₓ 製作 1 kbit 陣列，論文描述了專門引到最上層金屬 M6 的接點。該實驗證明這條整合路線有先例，未提供本設計的製造報價或良率。<a href="https://kukistschool.korea.ac.kr/community/news_view.html?no=183&amp;page=">高麗大學整合實驗</a> · <a href="https://doi.org/10.1016/j.nanoen.2025.110999">Nano Energy 製程說明</a></p>
+</div>
+<h2><span class="idx">02</span>氧化鉿替代方案的裸晶費用</h2>
+<div class="box">
+<div class="top"><h3>IHP SG13G2 ＋ MEMRES　／　2027 費率</h3><button type="button" id="reset">還原試算</button></div>
+<p>德國 IHP 可將 TiN／HfO₂₋ₓ／TiN 憶阻器整合進 CMOS，並提供設計套件及模型。這裡的氮化鈦是電極，切換材料是氧化鉿。費用按一次共用晶圓訂單計算，通常交付 40 顆切割裸晶，不保證有 40 顆功能合格品。</p>
+<noscript><p class="callout">以下顯示預設算例。開啟瀏覽器的 JavaScript 才能調整數值。</p><style>.fields,#reset{display:none}</style></noscript>
+<div class="fields">
+<label>含密封環面積 mm²<input type="number" id="area" min="0.8" max="999" step="any" value="0.8"></label>
+<label>一歐元折合新台幣<input type="number" id="eur" min="0.01" max="9999" step="any" value="35.30"></label>
+<label>一美元折合新台幣<input type="number" id="usd" min="0.01" max="9999" step="any" value="33.07"></label>
+<label>整批預算 US$<input type="number" id="budget" min="0.01" max="999999999" step="any" value="150"></label>
+</div>
+<div id="msg" role="alert"></div>
+<div id="results" aria-live="polite">
+<div class="costs">
+<section class="cost"><strong>商業標準價</strong><span class="price">€8,820</span><div class="num">US$9,415<br>NT$311,346</div><span class="math">2,500 ＋ 面積 × (7,300 ＋ 600)</span></section>
+<section class="cost"><strong>非歐盟學研情境</strong><span class="price">€7,372</span><div class="num">US$7,869<br>NT$260,232</div><span class="math">2,000 ＋ 面積 × (6,205 ＋ 510)</span></section>
+<section class="cost"><strong>歐洲合資格優惠</strong><span class="price">€6,448</span><div class="num">US$6,883<br>NT$227,614</div><span class="math">2,000 ＋ 面積 × (5,110 ＋ 450)</span></section>
+</div>
+<p id="comparison">預設預算約新台幣 4,961 元。商業情境的批次費用約為預算的 62.8 倍。</p>
+</div>
+<div class="callout"><strong>核心面積與計費面積不同。</strong>原型的 161 × 111.52 µm 只有 0.01795 mm²，未含獨立晶片的焊墊、靜電保護與密封環。標準起算費相當於 0.8 mm²，預設按正好 0.8 mm² 計算，面積更小需另洽。若移植後需 1 mm²，商業情境即為 €10,400。</div>
+<p class="hint">批次費用 ＝ 憶阻器固定費 ＋ 面積 ×（CMOS 單價 ＋ 憶阻器面積費）。此處未加製程移植、設計工時、額外授權、成形及專案功能測試、封裝、運費與稅費。台灣團隊須由承辦方確認非歐盟教育或公費研究資格，歐洲優惠另有地區及會員條件。個人接單資格待詢。</p>
+<p class="hint"><a href="https://europractice-ic.com/schedules-prices-2027/">EUROPRACTICE 2027 費率與資格</a> · <a href="https://www.ihp-microelectronics.com/services/research-and-prototyping-service/mpw-prototyping-service/schedule-price-list">IHP 材料與交付說明</a> · <a href="https://rate.bot.com.tw/xrt?Lang=zh-TW">臺灣銀行牌告匯率</a>。預設採 2026/12/30 上午 10 時 29 分即期賣出價進行換算，台銀網頁會更新。試算僅供比較，數字四捨五入至整元。</p>
+<details><summary>開源可以再便宜嗎？</summary>
+<p>IHP 的 SG13G2 開源場次另列每 mm² €2,800，須達整批面積門檻並符合 Apache 2.0、設計資料公開及協議等條件。目前的 MIT 專案不會自動取得優惠。要先取得 MEMRES 可併用、最低計費、額外模組費與資料公開範圍的書面確認，故未列入上方試算。<a href="https://dk.ihp-microelectronics.com/OpenSourceRequest.php">IHP 開源場次條件</a></p>
+</details>
+</div>
+<h2><span class="idx">03</span>哪個窗口能回答哪個問題？</h2>
+<div class="grid">
+<article>
+<h3>指定氧化鈦｜德國 Fraunhofer ENAS</h3>
+<p>可製作 TiO₂ 單顆元件和交叉陣列，能調整材料、版圖、製程及量測。請先問現有試片和實際氧化層組成，再確認能否把 1,600 個元件整合到外來 CMOS 裸晶。官網將 CMOS 上方整合列為研究工作，未承諾完整代工。</p>
+<p class="sub"><a href="https://www.enas.fraunhofer.de/en/Business_Units/Process,_Device_and_Packaging_Technology/Nanotechnological_Components_and_Systems/Memristive_Devices.html">ENAS 服務頁</a> · 請洽 PVD and Thin Film Devices 團隊</p>
+</article>
+<article>
+<h3>台灣學研整合｜國研院 TSRI</h3>
+<p>平台涵蓋高密度電阻式記憶體、陣列讀寫及仿神經元電路。優先詢問與學校合作的資格、現有 TiOₓ 試片、可接受的 CMOS 基底和後加工。一般機台的學界委託技術服務費按學界訂價一成、材料費全額計，專案整合與晶片下線需另確認。</p>
+<p class="sub"><a href="https://www.tsri.org.tw/tw/tpd/tipfab_detail.jsp?newsId=2021102803">記憶體平台</a> · <a href="https://www.tsri.org.tw/tw/tech/charges_hsinchu.jsp">機台計費</a> · <a href="https://www.tsri.org.tw/tw/tpd/tipfab_main.jsp">平台聯絡</a></p>
+</article>
+<article>
+<h3>整合式替代製程｜德國 IHP</h3>
+<p>可詢 SG13G2 ＋ MEMRES 的製程設計套件、元件模型及共用晶圓。應先取得可用的選擇電路、工作電壓及材料資料，重驗電流加總與寫入。上方的試算以這個氧化鉿方案為基準。</p>
+<p class="sub"><a href="https://www.ihp-microelectronics.com/services/research-and-prototyping-service/mpw-prototyping-service/schedule-price-list">IHP MPW 服務與聯絡</a> · 請洽 MPW 原型試作服務</p>
+</article>
+<article>
+<h3>商業試作｜廈門半導體工業技術研發</h3>
+<p>公告提供 28／22 nm CMOS ＋ RRAM 及存算一體支援，最小 3 mm²、60 顆裸晶，投片到晶圓完成約四個月。需先問材料、類比存取、台灣客戶資格、設計移植及首批總價。</p>
+<p class="sub"><a href="https://www.xitri-xm.com/cmosrram">試作規格</a> · <a href="https://www.xitri-xm.com/liupianfw-final">製程與封裝服務</a></p>
+</article>
+<article>
+<h3>商業實績｜昕原半導體（上海）</h3>
+<p>復旦大學 2026 年公告 ReRAM 存算一體 MPW 案，成交人民幣 983,750 元，包含電路及版圖審核、面積差額、一次投片和裸晶交付。公告未列本案所需的氧化鈦規格，無法拿這筆採購推算本案底價。</p>
+<p class="sub"><a href="https://czzx.fudan.edu.cn/28/e3/c39575a796899/page.htm">復旦大學採購公告</a></p>
+</article>
+<article>
+<h3>量產技術選項｜台灣晶圓廠</h3>
+<p>聯電與力旺公布 22 nm RRAM 記憶體 IP，台積電也有嵌入式 RRAM。工研院另列出氧化鉿 RRAM 技轉。洽談前先問能否開放元件級與多列類比電流存取。產品名稱有 RRAM，仍要逐項核實材料、可自訂的電路和小量訂單條件。</p>
+<p class="sub"><a href="https://www.umc.com/zh-TW/News/press_release/Content/technology_related/20230328">聯電與力旺</a> · <a href="https://www.tsmc.com/english/dedicatedFoundry/technology/platform_IoT_tech_NVM">台積電嵌入式記憶體</a> · <a href="https://www.itri.org.tw/ListStyle.aspx?DisplayStyle=13_content&amp;MmmID=1036233405427625204&amp;SiteID=1&amp;Trt_idx=3543">工研院技轉</a></p>
+</article>
+</div>
+<h2><span class="idx">04</span>如果只想先花 150 美元</h2>
+<div class="box">
+<ol>
+<li><strong>先問現有元件或共用試片。</strong>向 TSRI 和 ENAS 分開詢問能直接量測的單元、4 × 4 小陣列與完整整合晶片，指定含電極與焊墊。先看反覆寫入、高低阻分布及未選單元干擾，再決定是否投入重畫。</li>
+<li><strong>查補助資格。</strong>歐盟 INFRACHIP 的葡萄牙 UNINOVA 可支援氧化物憶阻器與小型陣列。非歐盟研究者可以申請，名額受限。核准實驗可免設施和相關技術支援費，特殊耗材、TiOₓ 配方及 CMOS 整合另問。<a href="https://www.infrachip.eu/faq">申請條件</a> · <a href="https://www.infrachip.eu/oxide-based-neuromorphic-devices/">技術範圍</a> · <a href="https://www.infrachip.eu/access-enquiry/">技術諮詢</a></li>
+<li><strong>台灣鍍膜的費用參照。</strong>成大 2025/12/01 表列 Picosun 2110 代工，學界每小時 NT$3,350、業界 NT$5,050，業界 TiO₂ 材料每循環另加 NT$10。實際費率及時數以接單方為準。鍍膜之外仍需電極、圖案化、接點、量測與 CMOS。<a href="https://cfc.ncku.edu.tw/var/file/192/1192/img/4608/347074110.pdf#page=3">成大費率表</a> · <a href="https://ctrmost-cfc.ncku.edu.tw/p/404-1210-193227.php?Lang=zh-tw">材料與預約</a></li>
+</ol>
+</div>
+<h2><span class="idx">05</span>容易混淆的價格</h2>
+<div class="box">
+<p><strong>Tiny Tapeout TT08 的 US$150</strong> 是 2024 年早鳥共用晶片與開發板價格。官網也有把外接的憶阻器接到晶片控制器測試的範例。兩者都沒有承諾製造客製 TiOₓ 層。<a href="https://tinytapeout.com/news/tt08-open/">當年公告</a> · <a href="https://tinytapeout.com/chips/ttgf26a/tt_um_santhosh_rsd_char_gf">外接測試範例</a></p>
+<p><strong>同樣是 SKY130</strong>，公開 ReRAM 技術文件指定 HfO₂，並列出一組需 2.2 至 3.1 V 成形的測試資料。不能用原型 1.8 V 供電的模擬結果推定可完成該步驟。<a href="https://sky130-fd-pr-reram.readthedocs.io/en/latest/background.html">切換材料</a> · <a href="https://sky130-fd-pr-reram.readthedocs.io/en/latest/technology_specifications.html">成形資料</a></p>
+<p><strong>只做 CMOS 裸晶</strong>，wafer.space 第三批 GF180 四分之一格公告標準 US$3,000、早鳥 US$2,000，含 1,000 顆裸晶。該批購買期限已過，費用未包含本案 TiOₓ 後加工。先讓加工方確認能收切割後的小晶粒，避免買到無法再加工的底晶。<a href="https://wafer.space/price">該批價格與時程</a></p>
+</div>
+<footer>查核日 2026/12/30。依研究版圖、公開費率和機構服務頁整理，本文為公開試算，實際承接條件及交付規格以廠商書面回覆為準。試算在本機執行，調整值不會上傳。<br><a href="https://github.com/bally65/rram-cim-skill">原始碼與硬體範例</a> · <a href="https://github.com/bally65/rram-cim-skill/blob/main/docs/quote-request.md">中英文詢價範本</a> · <a href="https://github.com/bally65/rram-cim-skill/blob/main/LICENSE">MIT 授權</a> © 2026 bally65。外部網站及製程資料依各自授權。</footer>
+</main>
+<script>
+'use strict'
+const ids=['area','eur','usd','budget'], inputs=ids.map(id=>document.getElementById(id))
+const rates=[[2500,7300,600],[2000,6205,510],[2000,5110,450]]
+const nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:0})
+const show=n=>nf.format(n)
+const msg=document.querySelector('#msg'), result=document.querySelector('#results')
+function update(){
+  const [a,e,u,b]=inputs.map(node=>node.valueAsNumber)
+  if(inputs.some(node=>!Number.isFinite(node.valueAsNumber)||!node.validity.valid)){
+    msg.textContent=a<0.8?'標準計費從 0.8 mm² 起算。更小的實際晶片需要專案詢價，請填入 0.8 查看標準起算費。':'請確認所有欄位都填入有效正數。'
+    result.hidden=true
+    return
+  }
+  msg.textContent=''
+  result.hidden=false
+  const quotes=rates.map(([one,base,mem])=>one+a*(base+mem))
+  document.querySelectorAll('.cost').forEach((card,i)=>{
+    const value=quotes[i], nt=value*e, us=nt/u
+    card.querySelector('.price').textContent='€'+show(value)
+    card.querySelector('.num').replaceChildren('US$'+show(us),document.createElement('br'),'NT$'+show(nt))
+  })
+  const ratio=quotes[0]*e/u/b
+  const ratioLabel=ratio<0.01?'不到預算的 0.01 倍':'約為預算的 '+ratio.toFixed(ratio<1?2:1)+' 倍'
+  document.querySelector('#comparison').textContent='輸入的預算約為 NT$'+show(b*u)+'。商業情境的批次費用'+ratioLabel+'。'
+}
+inputs.forEach(node=>node.addEventListener('input',update))
+document.querySelector('#reset').addEventListener('click',()=>{inputs.forEach(i=>i.value=i.defaultValue);update()})
+update()
+</script></html>

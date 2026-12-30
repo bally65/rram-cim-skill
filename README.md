@@ -8,6 +8,12 @@ The base design uses two independently selectable resistive devices per weight. 
 
 The [eight-feature build](docs/SINGLE_ENDED.md#eight-feature-example) addresses 1,024 binary parameters using 1,600 hypothetical oxide elements. Its balanced controller passed the configured CMOS geometry and digital timing checks. [Evidence and remaining limitations](docs/VALIDATION.md#balanced-eight-feature-implementation) distinguish this result from material and fabrication validation.
 
+## Fabrication and pricing
+
+The experimental TiOₓ stack still needs a supplier quote. The [fabrication guide](skills/rram-cim/references/fabrication.md) explains the required process changes and shows a separate HfO₂₋ₓ cost example. The [bilingual RFQ template](docs/quote-request.md) asks for a test array, an integrated prototype and alternative materials separately.
+
+[Download the research release](https://github.com/bally65/rram-cim-skill/releases/tag/research-2026-12-30) for the source, installable skill and offline calculator. Open [the calculator](docs/fabrication-cost.zh-TW.html) locally in a browser. It uses the published 2027 IHP fees and has a Traditional Chinese interface.
+
 ## Try the checks
 
 ```sh
