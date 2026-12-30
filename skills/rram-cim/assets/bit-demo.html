@@ -1,0 +1,246 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 bally65
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RRAM-CIM · 翻轉一個位元</title>
+<style>
+:root{color-scheme:light;--ink:#092d37;--teal:#006f65;--soft:#c6ecdf;--bg:#f4f6f3;--muted:#4f6669;--line:#ccdcda;--hot:#a23b12;--peach:#ffce91}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{margin:auto;max-width:1120px;padding:22px 28px 40px}header,footer,.split,.legend,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:20px}
+.brand{font:700 .85rem ui-monospace,monospace;letter-spacing:.06em}.brand:before{content:'';display:inline-block;width:12px;height:12px;margin-right:9px;background:var(--teal);border-radius:2px}
+button,input,select{border:1px solid #9db9b6;border-radius:8px;font:inherit;color:inherit;background:white;min-height:40px;padding:6px 12px;cursor:pointer}
+button:hover{box-shadow:0 0 0 2px #81bcae}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #e98235;outline-offset:3px}
+h1,h2,p{margin:0}h1{font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.2}h2{font-size:1.15rem}
+.hero{border-radius:20px;background:#082f38;color:#f5fffa;padding:28px 32px}
+.hero p{color:#cee6df;margin-top:10px;max-width:52rem}
+#steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:22px}
+.step{border-top:2px solid #638283;padding:13px 8px 0 0;min-width:0}
+.step b{display:block;color:#81eed7;font-size:clamp(2rem,4.5vw,3.1rem);font-variant-numeric:tabular-nums;line-height:1.35}
+.step:nth-child(2) b{color:var(--peach)}.step small{color:#d3ece4}
+.step.live{border-color:#81eed7}.step:nth-child(2).live{border-color:var(--peach)}
+.step.live>span:before{content:'● ';color:#80edd5}.step:nth-child(2).live>span:before{color:var(--peach)}
+.step span{font-size:1rem}.step.live>span{font-weight:700}
+.deck{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.panel{padding:22px;background:#fff;border-radius:16px;border:1px solid var(--line);min-width:0}
+.grid{display:grid;gap:15px;min-width:0}
+#choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+label{color:var(--muted);font-size:.88rem;font-weight:600;display:block;min-width:0}
+select{display:block;font-size:1rem;font-weight:600;width:100%;margin-top:4px;color:var(--ink);font-variant-numeric:tabular-nums}
+.muted,small,footer,summary{font-size:.9rem;color:var(--muted)}
+#position{font-size:.9rem;color:var(--teal);margin:10px 0;overflow-wrap:anywhere}
+#toggle{background:var(--teal);color:white;font-weight:650;border:none;min-width:105px}
+#toggle[aria-pressed=true]{color:var(--ink);background:var(--peach)}
+#bytes{display:flex;gap:4px;max-width:240px}
+#bytes span{background:#eef4f1;line-height:1.8;border-radius:4px;font-size:1rem;min-width:1.4em;text-align:center;font-family:ui-monospace,monospace}
+#bytes .marked{background:#ffdea8;outline:2px solid #b35420}
+#why{padding:13px;background:#f0f7f4;border-radius:9px;margin-top:16px}
+#summary{margin:2px 0 5px;font-size:2rem;letter-spacing:-.03em;font-weight:730;line-height:1.4;font-variant-numeric:tabular-nums}
+#summary span{color:var(--teal)}
+#summary small{font-weight:500;letter-spacing:0;font-size:1.04rem}
+#surface{display:grid;grid-template-columns:25px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 8px;margin:18px auto 9px;max-width:410px}
+#surface .y{align-self:center;text-align:center;line-height:1.1;color:var(--muted);font-size:.83rem}
+.x{grid-column:2;display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+#map{grid-column:2;width:100%;height:auto;aspect-ratio:1;display:block;touch-action:manipulation;border-radius:4px;cursor:crosshair}
+.legend{font-size:.79rem;gap:7px;color:var(--muted);justify-content:center}
+.legend i{display:inline-block;width:12px;height:12px;background:#e0ebe8;margin-right:5px;vertical-align:-1px}
+.legend .diff{background:#008675}.legend .current{outline:2px solid var(--hot);background:#ffbd70}
+#next{margin-top:14px;width:100%}button:disabled{cursor:default;opacity:.5;box-shadow:none}
+#scores{display:grid;gap:8px;margin-top:15px}
+.score{display:grid;grid-template-columns:28px 1fr 72px;gap:10px;align-items:center;font:500 .93rem ui-monospace,monospace}
+.rails{display:grid;gap:3px}.rails i{display:block;height:7px;background:#eaf0ee}.rails div{background:#08816e;height:100%}.rails i+i div{background:#cc6124}
+details{margin-top:10px}summary{cursor:pointer;color:var(--teal);font-weight:600}
+#all{font-size:.88rem;width:100%;text-align:right}td,th{padding:3px 8px;border-bottom:1px solid var(--line)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+aside{margin-top:16px}aside p{margin-top:6px}footer{margin-top:24px}a{color:var(--teal);text-underline-offset:3px}
+@media(max-width:800px){.deck{grid-template-columns:1fr}.hero{padding:22px}main{padding:16px}.panel{padding:18px}}
+@media(max-width:455px){main{padding:12px}header{margin-bottom:14px}.brand{font-size:.7rem}button,select{padding:6px 9px}#choices{grid-template-columns:1fr 1fr}.hero{padding:18px}.step span,.step small{font-size:.76rem}.step{padding-right:0}.panel{padding:15px}.legend{font-size:.73rem}.score{gap:6px}.x,.y{font-size:.78rem}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">RRAM-CIM / 128 B</span><button id="lang" type="button" lang="en">English</button></header>
+<section class="hero">
+<h1 data-zh="改一個位元，預測會變嗎？" data-en="Can one bit change a prediction?">改一個位元，預測會變嗎？</h1>
+<p data-zh="兩個輸入符號，32 個候選答案。比較同一組輸入在改寫前、改寫後和還原後的預測編號。" data-en="Two input symbols, 32 possible outputs. Compare the winning symbol ID before a bit flip, after the change and once the original byte is restored."></p>
+<div id="steps" aria-live="polite" aria-atomic="true"></div>
+</section>
+<noscript>請在瀏覽器啟用 JavaScript 進行離線試驗。 Enable JavaScript in your browser to run this offline example.</noscript>
+<div class="deck">
+<div class="grid">
+<section class="panel">
+<div class="split"><h2 data-zh="選擇輸入和權重" data-en="Choose inputs and a weight"></h2><button id="reset" data-zh="回到範例" data-en="Reset example"></button></div>
+<div id="choices">
+<label><span data-zh="輸入 X" data-en="Input X"></span><select id="x"></select></label>
+<label><span data-zh="輸入 Z" data-en="Input Z"></span><select id="z"></select></label>
+<label><span data-zh="位元組位址" data-en="Byte"></span><select id="addr"></select></label>
+<label><span data-zh="位元" data-en="Bit"></span><select id="bit"></select></label>
+</div>
+<div class="bar"><span id="bytes"></span><button id="toggle" aria-pressed="false"></button></div>
+<p id="position"></p>
+<p class="muted" data-zh="位元由右至左編號 0 到 7。框線標出待改寫的位置。三個結果都已算好，按鈕可切換目前狀態。" data-en="Bits run from 0 on the right to 7 on the left. The outline marks the selected bit. All three predictions are shown above. Use the button to switch state."></p>
+<div id="why"></div>
+</section>
+<section class="panel">
+<h2 data-zh="各符號有幾個位元相同？" data-en="How many bits match?"></h2>
+<p class="muted" data-zh="每個符號最高 16 分。依兩次得分的較高值排序，先看前四名。" data-en="Up to 16 matches. The top four are ranked by the higher of their two scores."></p>
+<div id="scores"></div>
+<div class="legend" style="margin-top:14px"><span><i style="background:#08816e"></i><span data-zh="原始" data-en="Original"></span></span><span><i style="background:#cc6124"></i><span data-zh="翻轉後" data-en="Flipped"></span></span></div>
+<details><summary data-zh="展開 32 個符號的分數" data-en="All 32 symbol scores"></summary>
+<table id="all"><thead><tr><th data-zh="編號" data-en="ID"></th><th data-zh="原始" data-en="Before"></th><th data-zh="翻轉後" data-en="After"></th><th data-zh="還原" data-en="Restored"></th></tr></thead><tbody></tbody></table></details>
+</section>
+</div>
+<section class="panel">
+<h2 data-zh="哪些輸入會改變預測？" data-en="Which inputs change the winner?"></h2>
+<div id="summary"></div>
+<p class="muted" data-zh="每格代表一組輸入。點選任一格，或用方向鍵移動，再比較上方的得分。" data-en="Each square is one input pair. Select a square or use the arrow keys, then compare the scores."></p>
+<div id="surface"><div class="x"><span>0</span><span>Z →</span><span>31</span></div>
+<div class="y">0<br>⋮<br>X<br>↓<br>⋮<br>31</div><canvas width="800" height="800" id="map" tabindex="0"></canvas></div>
+<div class="legend"><span><i></i><span data-zh="預測相同" data-en="Same"></span></span>
+<span><i class="diff"></i><span data-zh="預測改變" data-en="Changed"></span></span>
+<span><i class="current"></i><span data-zh="目前輸入" data-en="Selected"></span></span></div>
+<button id="next"></button>
+</section>
+</div>
+<aside class="panel">
+<h2 data-zh="這個實驗能說明什麼？" data-en="What does this test show?"></h2>
+<p data-zh="這是公開的合成權重範例，使用種子 123。兩個 8 位元輸入向量合成 16 位元，與 32 個候選向量逐位比較。相同位元愈多，分數愈高，同分取最小編號。編號只識別符號，沒有對應的真實語料。" data-en="Synthetic weights use seed 123. Two 8-bit input vectors form a 16-bit query. Each candidate gets one point for every matching bit. The lowest ID wins ties. Symbol IDs have no assigned meaning in a natural language."></p>
+<p data-zh="四張表共 1,024 個二值權重，佔 128 B。研究版圖另計 512 個單端輸入元件、1,024 個差動投影元件和 64 個參考元件。網頁只重播整數模型，無法據此判斷實體寫入、耐久度、功耗或投片價格。" data-en="Four tables hold 1,024 binary weights in 128 bytes. The research layout proposes 512 input devices, 1,024 projection devices and 64 references. This integer example cannot establish physical write behavior, endurance, energy or fabrication cost."></p>
+</aside>
+<footer><span>© 2026 bally65 · <a href="https://github.com/bally65/rram-cim-skill/blob/main/LICENSE">MIT</a></span><a href="https://github.com/bally65/rram-cim-skill" data-zh="查看開源設計與 Skill ↗" data-en="Source and skill ↗"></a></footer>
+</main>
+<script>
+"use strict"
+// 128 bytes generated by examples/fixture.py with D=8, seed=123. Tested against the Python fixture.
+const packedHex = "1a892cd0883713c2aaae1a5145acaa7d5300df2cc12303a1e534162f48400a95dcf487f0129caff769a106cbdef8d6bf105c2af98657abacc825e9c6ac08602dd833a56a739fb88bbecb436bb14c94c1ed87402b8d534cf8987f0e03d572e4234d4522c6b0d44405fba8e4ee3124be6901dbacca48151d6815c94a95d59dc42e"
+const src = Uint8Array.from(packedHex.match(/../g), t=>parseInt(t,16))
+const el=id=>document.getElementById(id), tr=(zh,en)=>english?en:zh
+const controls=['x','z','addr','bit']
+const dims=[32,32,128,8]
+const getValues=()=>controls.map(key=>Number(el(key).value))
+let english=typeof navigator!=='undefined' && !!navigator.language && !navigator.language.toLowerCase().startsWith('zh'), flipped=false, step=0, selected=[], impact=[]
+const bits=Array.from({length:256},(_,i)=>i.toString(2).split('1').length-1)
+function projection(data){
+  return Array.from({length:32},(_,id)=>{
+    let p=0
+    for(let row=0;row<16;row++)p|=((data[64+4*row+(id>>3)]>>(id%8))&1)<<row
+    return p
+  })
+}
+function calc(data,weights,x,z){
+  const list=weights.map(k=>16-bits[data[x]^(k&255)]-bits[data[32+z]^(k>>8)])
+  const top=Math.max(...list)
+  return {list,top,id:list.indexOf(top),ties:list.flatMap((value,i)=>value===top?[i]:[])}
+}
+function redraw(){
+  const [x,z,addr,bit]=getValues()
+  const orig=src.slice(),mod=orig.slice()
+  mod[addr]^=1<<bit
+  const restored=mod.slice()
+  restored[addr]^=1<<bit
+  const tables=[orig,mod,restored], vectors=tables.map(projection)
+  selected=tables.map((row,j)=>calc(row,vectors[j],x,z))
+  impact=[]
+  for(let i=0;i<1024;i++){
+    const a=i>>5,b=i%32
+    const old=calc(orig,vectors[0],a,b).id
+    if(old!==calc(restored,vectors[2],a,b).id)throw Error('Unexpected restore mismatch')
+    if(old!==calc(mod,vectors[1],a,b).id)impact.push(i)
+  }
+  const [base,newer]=selected
+  const stages=tr(['原始','翻轉後','還原後'],['Original','Flipped','Restored'])
+  el('steps').innerHTML=selected.map((r,i)=>'<div class="step '+(step===i?'live':'')+'"><span>'+stages[i]+'</span><b>'+r.id+'</b><small>'+r.top+' / 16 '+tr('分','matches')+'</small></div>').join('')
+  const byte=tables[step][addr]
+  el('bytes').innerHTML=Array.from({length:8},(_,i)=>'<span class="'+(7-i===bit?'marked':'')+'">'+((byte>>(7-i))&1)+'</span>').join('')
+  el('toggle').textContent=flipped?tr('還原位元','Restore bit'):tr('翻轉位元','Flip bit')
+  el('toggle').setAttribute('aria-pressed',String(flipped))
+  const symbol=addr<64?addr%32:8*(addr%4)+bit
+  const feature=addr<64?bit:(addr%32)>>2
+  const pos='UZPQ'[addr>>5]+'['+symbol+']'
+  const val='0x'+byte.toString(16).padStart(2,'0').toUpperCase()
+  el('position').textContent=tr('目前位元組 '+val+'　'+pos+' 的第 '+feature+' 號特徵','Current byte '+val+' · '+pos+' · feature '+feature)
+  const tie=(r)=>r.ties.length>1?tr('同分 '+r.ties.join('、')+'，取 '+r.id,'tie '+r.ties.join(', ')+', select '+r.id):tr('由 '+r.id+' 號單獨領先','only '+r.id+' leads')
+  el('why').textContent=tr('原始狀態'+tie(base)+'。翻轉後'+tie(newer)+'。','Original — '+tie(base)+'. Flipped — '+tie(newer)+'.')
+  const ids=Array.from({length:32},(_,i)=>i)
+  const rank=i=>Math.max(base.list[i],newer.list[i])
+  const bars=(value)=>'<i><div style="width:'+100*value/16+'%"></div></i>'
+  const sorted=ids.slice().sort((i,j)=>rank(j)-rank(i)||i-j)
+  el('scores').innerHTML=sorted.slice(0,4).map(i=>'<div class="score"><strong>'+i+'</strong><div class="rails">'+bars(base.list[i])+bars(newer.list[i])+'</div><span>'+base.list[i]+' → '+newer.list[i]+'</span></div>').join('')
+  el('all').querySelector('tbody').innerHTML=ids.map(i=>'<tr><td>'+i+'</td>'+selected.map(r=>'<td>'+r.list[i]+'</td>').join('')+'</tr>').join('')
+  el('summary').innerHTML='<span>'+impact.length+'</span> / 1,024 <small>'+tr('組改變','changed')+'</small>'
+  el('next').disabled=impact.length===0
+  el('next').textContent=impact.length?tr('跳到下一個會改變的輸入','Next changed pair'):tr('這一位不會改變任何預測','No changed pairs for this bit')
+  const canvas=el('map'),ctx=canvas.getContext('2d')
+  canvas.setAttribute('aria-label',tr('影響範圍圖。方向鍵選擇輸入','Changed pairs. Use arrow keys. ')+ ' X '+x+' Z '+z)
+  ctx.clearRect(0,0,800,800)
+  const diff=new Set(impact)
+  for(let i=0;i<1024;i++){
+    ctx.fillStyle=diff.has(i)?'#008675':'#e0ebe8'
+    ctx.fillRect(i%32*25+1,(i>>5)*25+1,23,23)
+  }
+  ctx.fillStyle='#ffbd70';ctx.strokeStyle='#a23b12';ctx.lineWidth=5
+  ctx.fillRect(z*25+2,x*25+2,21,21);ctx.strokeRect(z*25+2.5,x*25+2.5,20,20)
+}
+function changePair(x,z){
+  el('x').value=Math.max(0,Math.min(x,31));el('z').value=Math.max(0,Math.min(z,31))
+  redraw()
+}
+function reset(){
+  controls.forEach((key,i)=>el(key).value=[0,1,65,3][i])
+  flipped=false;step=0;redraw()
+}
+function translate(){
+  document.documentElement.lang=tr('zh-Hant','en')
+  for(const tag of document.querySelectorAll('[data-zh]'))tag.textContent=tr(tag.dataset.zh,tag.dataset.en)
+  document.title='RRAM-CIM · '+document.querySelector('h1').textContent
+  el('lang').textContent=tr('English','繁體中文');el('lang').lang=tr('en','zh-Hant')
+}
+controls.forEach((key,i)=>{
+  for(let v=0;v<dims[i];v++)el(key).add(new Option(String(v),String(v)))
+  el(key).addEventListener('change',()=>{if(i>1){flipped=false;step=0}redraw()})
+})
+el('toggle').addEventListener('click',()=>{flipped=!flipped;step=flipped?1:2;redraw()})
+el('reset').addEventListener('click',reset)
+el('lang').addEventListener('click',()=>{english=!english;translate();redraw()})
+el('map').addEventListener('click',ev=>{
+  const r=el('map').getBoundingClientRect()
+  changePair(Math.floor(32*(ev.clientY-r.top)/r.height),Math.floor(32*(ev.clientX-r.left)/r.width))
+})
+el('map').addEventListener('keydown',ev=>{
+  const offsets={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}
+  const move=offsets[ev.key]
+  if(move){ev.preventDefault();const [x,z]=getValues();changePair(x+move[0],z+move[1])}
+})
+el('next').addEventListener('click',()=>{
+  const [x,z]=getValues(),i=impact.find(k=>k>32*x+z)??impact[0]
+  if(i!==undefined)changePair(i>>5,i%32)
+})
+translate()
+reset()
+</script>
+</body></html>

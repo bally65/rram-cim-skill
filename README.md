@@ -2,6 +2,25 @@
 
 A Codex skill, synthesizable controller and physical generators for studying rewritable resistive-memory inference. [繁體中文說明](README.zh-TW.md)
 
+## Try the 128-byte predictor
+
+**[Skill package](https://github.com/bally65/rram-cim-skill/releases/download/skill-2026-12-30/rram-cim.skill) · [Portable ZIP](https://github.com/bally65/rram-cim-skill/releases/download/skill-2026-12-30/rram-cim.zip) · [Offline interactive demo](https://github.com/bally65/rram-cim-skill/releases/download/skill-2026-12-30/bit-demo.html)**
+
+Open the downloaded HTML in a browser and flip one weight. See which 37 of the 1,024 input pairs change winner, inspect the score tie and restore the original byte. The demo uses synthetic weights and runs offline in English or Traditional Chinese.
+
+For Codex, extract the ZIP and place its `rram-cim` directory under `$CODEX_HOME/skills` (default `~/.codex/skills`). Preserve local edits if upgrading. To run without Codex, use Python 3.10+ from the extracted skill folder.
+
+```sh
+python3 scripts/bit_demo.py
+python3 scripts/bit_demo.py --pair 3 4 --address 127 --bit 7 --json
+```
+
+> Use $rram-cim to reproduce the one-bit change. Explain the tie, check restoration for every input pair and tell me what still needs device measurements.
+
+See the [worked example](skills/rram-cim/references/bit-demo.md) for packing and custom images.
+
+## Hardware overview
+
 The base design uses two independently selectable resistive devices per weight. The denser option uses a single device for each input-table bit, a shared reference row and paired projections. It programs a byte, checks two decision windows, retries once on failure, then uses the array for parallel binary similarity scores. The public exercises use generated data, so they can run without a language corpus.
 
 **Scope.** This is a simulation and layout study. The oxide contacts are hypothetical, no hardware has been fabricated, and no fabrication price is established. A successful macro check does not certify a complete die or its endurance.

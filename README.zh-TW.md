@@ -1,5 +1,17 @@
 # 可改寫憶阻器存算一體設計與驗證
 
+## 先試試看
+
+**[下載 Skill](https://github.com/bally65/rram-cim-skill/releases/download/skill-2026-12-30/rram-cim.skill) · [通用 ZIP](https://github.com/bally65/rram-cim-skill/releases/download/skill-2026-12-30/rram-cim.zip) · [下載離線互動頁](https://github.com/bally65/rram-cim-skill/releases/download/skill-2026-12-30/bit-demo.html)**
+
+沒有設計軟體也能試。下載 HTML 後直接用瀏覽器開啟。先翻轉選定的位元，再還原，看看為什麼 11 號和 15 號會交換名次。圖上的 1,024 格代表兩個輸入符號的所有組合，預設有 37 格改變。這是固定合成權重的整數實驗。
+
+要在 Codex 使用，將通用 ZIP 解壓後的 `rram-cim` 資料夾放入 `$CODEX_HOME/skills`，預設為 `~/.codex/skills`。若已有同名資料夾，請先保留自訂內容。也可以在解壓後的 `rram-cim` 內執行 `python3 scripts/bit_demo.py --lang zh-TW`。需要 Python 3.10 以上，無須安裝套件。
+
+> 用 $rram-cim 重現 128 B 的例子。為什麼只改一個位元就會改變預測？還原後核對全部輸入，告訴我哪些結論還缺實體量測。
+
+## 專案內容
+
 這個專案把晶片研究拆成三個可獨立使用的部分。
 
 - **Codex Skill** 整理容量計算、反覆寫入、鄰近干擾、波形積分與版圖檢查。單獨安裝即可使用基本稽核工具。

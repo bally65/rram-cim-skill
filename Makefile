@@ -1,6 +1,7 @@
 PYTHON ?= python3
 .PHONY: check rtl macro spice
 check:
+	$(PYTHON) skills/rram-cim/scripts/bit_demo.py
 	$(PYTHON) -m unittest discover -s tests -v
 	$(PYTHON) skills/rram-cim/scripts/cim_audit.py demo
 	$(PYTHON) skills/rram-cim/scripts/pulse_pair.py

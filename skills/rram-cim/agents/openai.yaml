@@ -1,4 +1,4 @@
 interface:
   display_name: "RRAM Compute-in-Memory"
-  short_description: "Design and verify rewritable RRAM compute-in-memory circuits"
-  default_prompt: "Use $rram-cim to design a rewritable in-memory array and verify capacity, timing, and energy from circuit evidence."
+  short_description: "Explore one-bit rewrites and verify RRAM circuit evidence"
+  default_prompt: "Use $rram-cim to replay the 128-byte bit flip, explain the score tie and distinguish the integer result from device measurements."

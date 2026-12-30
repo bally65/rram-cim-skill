@@ -1,9 +1,15 @@
 ---
 name: rram-cim
-description: Design or review rewritable resistive-memory compute-in-memory arrays, including TiOx memristor crossbars, write–verify control, mixed-signal layout, and energy measurements. Use for RRAM/ReRAM CIM, 憶阻器存算一體、可改寫權重、晶片面積與功耗驗證.
+description: Explore, design or verify rewritable resistive compute-in-memory arrays. Use for TiOx memristors, RRAM/ReRAM CIM, weight rewrites, energy and layout checks, or the 128-byte bit-flip example. 支援憶阻器存算一體、二值權重改寫、面積與功耗驗證。
 ---
 
 # Rewritable RRAM compute in memory
+
+## Reproduce the public bit-flip experiment
+
+For a first look or a request to try the 128 B predictor, run `python3 scripts/bit_demo.py` from this skill folder. Add `--lang zh-TW` for Traditional Chinese or `--json` for all scores and changed pairs. For an interactive demonstration, offer [the offline explorer](assets/bit-demo.html) as a standalone file. It needs only a browser. The [worked example](references/bit-demo.md) explains ties, logical addresses, custom packed images and the limits of the model. Report the actual winner changes, including unchanged examples. Do not generalize a synthetic result to trained weights.
+
+## Design or review a circuit
 
 Start by separating three questions. Can the intended process be ordered within the budget? How many independent parameters survive the complete footprint? Can those parameters be overwritten and used by the same operating circuit? State separately which questions the evidence can answer.
 
@@ -30,4 +36,4 @@ Use the [threshold planning guide](https://github.com/bally65/rram-cim-skill/blo
 
 The [companion hardware](https://github.com/bally65/rram-cim-skill) supplies a matching controller, an ideal device testbench and physical generators. Read its installation notes only for hardware work. Verify any alternative design's byte ordering and voltage conventions before reusing the helpers.
 
-End with the strongest supported operating point, its failure boundary, and evidence paths. Identify bounds that remain unknown. A successful simulation alone supplies neither manufacturing price nor endurance data.
+For a circuit review, end with the strongest supported operating point, its failure boundary, and evidence paths. Identify bounds that remain unknown. A successful simulation alone supplies neither manufacturing price nor endurance data.
